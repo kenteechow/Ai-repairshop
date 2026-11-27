@@ -165,3 +165,4 @@
 162. v1.9.14 櫃枱彈字一律用 `popAt(字, class, 左右偏移, 上下偏移)`；新一種彈字要揀唔同偏移，唔好同收錢數字疊埋。
 163. v1.9.14 項目喺 GitHub `kenteechow/Ai-repairshop`（main）。每版：本地 `/home/claude/repairshop` 改好、測試過，抄去 clone（唔抄 `shots/`、`.git`、zip），commit 再推。
 164. v1.9.15 揀下一張單一律用 `tkPick(wid)`（跟 `ordMode`）；幫手做用 `tkSteal`，排序用 `tkSortW(wid)`；估時間用 `tkPrioW(t, wid)`。唔好再直接用 `tkPrio` 比較散客同商單。
+165. v1.9.16 星期幾開舖用 `G.openW`（7 個 0/1，星期一至日），`G.days` 只係日數（舊碼同 `seatNeed` 用）。唔好再用 `G.days === 7` 判斷星期日開唔開，用 `isOpenDay(d)` 或者 `openW()`。個人返工日 `sh.wd` 有就用，冇就自動錯開（`sh.dw`）。

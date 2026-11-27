@@ -35,7 +35,7 @@ const SIZE = { resale: 'phone', sale: 'pc', remote: 'laptop', b2b: 'laptop', pho
 function gr() { G.seed = (G.seed + 0x6D2B79F5) | 0; let r = Math.imul(G.seed ^ (G.seed >>> 15), 1 | G.seed); r ^= r + Math.imul(r ^ (r >>> 7), 61 | r); return ((r ^ (r >>> 14)) >>> 0) / 4294967296; }
 function pick(a) { return a[Math.floor(gr() * a.length)]; }
 function hhmm(t) { const m = Math.floor(clamp(t, 0, 1439)); return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); }
-function isOpenDay(d) { return G.days === 7 || d % 7 !== 6; }
+function isOpenDay(d) { const W = G.openW; return W ? !!W[d % 7] : (G.days === 7 || d % 7 !== 6); }   /* v1.9.16 G.openW：星期一至日邊幾日開 */
 function dateStr() { const w = Math.max(1, G.s.week); return '第 ' + (Math.floor((w - 1) / 52) + 1) + ' 年 ' + (Math.min(11, Math.floor(((w - 1) % 52) / WPM)) + 1) + ' 月 · 第 ' + w + ' 週 · 星期' + WD[G.day % 7]; }
 
 function glog(cat, txt, big) { G.log.unshift({ d: G.day, t: G.t, w: G.s.week, cat: cat, txt: txt }); if (G.log.length > 300) G.log.pop(); G.unread++; if (big && !G.demo && typeof toast === 'function') toast(txt); }
@@ -144,7 +144,7 @@ function tkWalk() {
   return n;
 }
 function genTickets(h) {
-  const d0 = G.day, wts = [1, 1, 1, 1, 1.2, 1.5, G.days === 7 ? 1.3 : 0], wsum = wts.reduce((a, b) => a + b, 0);
+  const d0 = G.day, wts = [1, 1, 1, 1, 1.2, 1.5, 1.3].map((w, i) => (G.openW ? G.openW[i] : (i < 6 || G.days === 7)) ? w : 0), wsum = wts.reduce((a, b) => a + b, 0);
   SVC.forEach(c => {
     const x = h.cat[c.id] || 0; let n = Math.floor(x) + (gr() < x - Math.floor(x) ? 1 : 0); const i0 = G.tickets.length;
     for (; n > 0; n--) {

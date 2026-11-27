@@ -177,9 +177,10 @@ function yearHTML(Y, title) {
 /* =====================================================================
    六、開局目標同結局
    ===================================================================== */
+function soloGoalCash() { const D = (G.purse && G.purse.divs) || []; return cashNow() + D.reduce((a, x) => a + (x.amt || 0), 0); }
 const GOALS = {
-  solo: { n: '半年內現金去到 $250,000', d: '你用晒積蓄開檔。半年內要儲到 $25 萬，先夠錢搬去大啲、有櫥窗嘅舖。', wk: 26,
-    prog: () => '現金 ' + fmt$(Math.round(cashNow() / 1000)) + 'k / $250k', ok: () => cashNow() >= 250000, early: 1 },
+  solo: { n: '半年內舖頭現金加分紅去到 $200,000', d: '你用晒積蓄開檔（$15 萬）。半年內舖頭現金加埋分咗入小金庫嘅錢要有 $20 萬，先夠錢搬去大啲、有櫥窗嘅舖。', wk: 26,   /* v1.9.16 由 $25 萬降到 $20 萬，計埋分紅 */
+    prog: () => '現金加分紅 ' + fmt$(Math.round(soloGoalCash() / 1000)) + 'k / $200k', ok: () => soloGoalCash() >= 200000, early: 1 },
   community: { n: '隔籬開咗連鎖店：一年後口碑 65 以上、現金唔少過 $350,000', d: '第四個星期，商場地下開咗間連鎖維修店，價錢平、廣告多。你要守住街坊。', wk: 52,
     prog: () => '口碑 ' + G.s.rep.toFixed(0) + ' / 65 · 現金 ' + fmt$(Math.round(cashNow() / 1000)) + 'k', ok: () => G.s.rep >= 65 && cashNow() >= 350000 },
   old: { n: '一年內轉虧為盈：連續 8 個星期賺錢', d: '老店每個月都蝕緊。一年內要做到連續 8 個星期有錢賺，否則家族會決定賣舖。', wk: 52,
@@ -363,6 +364,6 @@ const POPR = {
   goal: () => { const D = GOALS[G.sc]; return D ? '<h2>開局目標：' + D.n + '</h2><p>' + D.d + '</p><p class="num">' + D.prog() + (G.goal && G.goal.st ? '' : ' · 剩 ' + Math.max(0, D.wk - G.s.week) + ' 個星期') + '</p><div class="mbtns"><button class="pill pri" data-act="popOk">開始</button></div>' : ''; }
 };
 function goalChip() {
-  const D = GOALS[G.sc]; if (!D || G.demo) return ''; const g = G.goal || {};
+  const D = GOALS[G.sc]; if (!D || G.demo) return ''; const g = G.goal || {}; if (g.st) return '';   /* v1.9.16 完成或者時間到之後唔再顯示 */
   return '<button class="goalchip' + (g.st > 0 ? ' ok' : g.st < 0 ? ' bad' : '') + '" data-act="goal"><b>' + (g.st > 0 ? '目標完成' : g.st < 0 ? '目標未完成' : '目標') + '</b>' + D.prog() + (g.st ? '' : ' · 剩 ' + Math.max(0, D.wk - G.s.week) + ' 週') + '</button>';
 }

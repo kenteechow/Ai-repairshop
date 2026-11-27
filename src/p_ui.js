@@ -194,7 +194,7 @@ const PBODY = {
     return '<div class="prow"><span>收費水平</span>' + sg('pm', Math.round(s.pm * 100), [[90, '90%'], [100, '100%'], [110, '110%'], [120, '120%']]) + '</div><p class="hint">加價每單賺多啲，但報價後走嘅客會多。</p>' +
       '<div class="prow"><span>零件等級</span>' + sg('grade', s.grade, [['C', '拆機件'], ['B', '副廠'], ['A', '原裝品質']]) + '</div><p class="hint">原裝品質最貴、返修最少。副廠平啲，保養期返修多一倍有多。拆機件最平，返修再多一截。唔係原裝就要同客人講明；講成原裝收原裝價，就係「副廠當原裝」嗰個套路。</p>' +
       '<div class="prow"><span>整唔好</span>' + sg('nffee', s.nffee, [[false, '收檢查費 $' + CHECK_FEE], [true, '唔收錢']]) + '</div><p class="hint">唔收錢查詢多啲，但板級單整唔好就白做。</p>' +
-      '<div class="prow"><span>營業日</span>' + sg('days', G.days, [[6, '6 日，星期日休息'], [7, '7 日']]) + '</div><div class="prow"><span>收工後</span>' + sg('skip', G.skip, [[true, '快轉到開舖'], [false, '照常行']]) + '</div><p class="hint">以上改動下星期一生效。落手做期間時間會停，唔受快進影響。</p>';
+      '<div class="prow"><span>營業日</span>' + (typeof openDaysHTML === 'function' ? openDaysHTML() : sg('days', G.days, [[6, '6 日，星期日休息'], [7, '7 日']])) + '</div><div class="prow"><span>收工後</span>' + sg('skip', G.skip, [[true, '快轉到開舖'], [false, '照常行']]) + '</div><p class="hint">以上改動下星期一生效。落手做期間時間會停，唔受快進影響。</p>';
   },
   tools() {
     const s = G.s, cash = cashNow();

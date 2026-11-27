@@ -229,7 +229,9 @@ function rlArrive(d) { const W = HOURW[d % 7 >= 5 ? 'we' : 'wd'], s = W.reduce((
 const genTickets0r = genTickets;
 genTickets = function (h) { const n = G.tid; genTickets0r(h); G.tickets.forEach(t => { if (t.id >= n && !t.biz && t.st === 'due') { if (!isOpenDay(t.day)) t.day = nextOpenDay(t.day); t.at = Math.min(CLOSE - 20, rlArrive(t.day)); } }); };   /* 休息日嘅客人等開舖先嚟 */
 function rlCnyWeek(w) { return (w - 1) % 52 === 5; }
-function rlCnyDay(d) { return rlCnyWeek(Math.floor(d / 7) + 1) && d % 7 <= 2; }
+function rlCnyIdx(d) { return d >= 7 && rlCnyWeek(Math.floor(d / 7) + 1) && d % 7 <= 2 ? d % 7 : -1; }   /* 年初一至三：0、1、2 */
+function rlCnyDay(d) { const i = rlCnyIdx(d); if (i < 0 || !G) return false; const p = G.cnyPol || 'close3'; return p === 'close3' || (p === 'close1' && i === 0); }   /* v1.9.16 農曆新年休幾日（經營策略：休三日／淨休年初一／跟公眾假期） */
+function rlCnyClosed() { const p = (G && G.cnyPol) || 'close3'; return p === 'close3' ? 3 : p === 'close1' ? 1 : (typeof holPol === 'function' && holPol() === 'close' ? 3 : 0); }
 const isOpenDay0r = isOpenDay;
 isOpenDay = function (d) { return !rlCnyDay(d) && isOpenDay0r(d); };
 
@@ -286,7 +288,7 @@ const startWeek0r = startWeek;
 startWeek = function () {
   if (G && G.s && !G.demo) {
     const nw = G.s.week + 1;
-    if (rlCnyWeek(nw)) { addEff('demand', 0.55, 1); glog('節日', '農曆新年：星期一至三休息三日，返工後客人慢慢返嚟。休息日照出人工。', 1); }
+    if (rlCnyWeek(nw)) { const k = rlCnyClosed(); addEff('demand', k >= 3 ? 0.55 : k === 1 ? 0.72 : 0.8, 1); glog('節日', '農曆新年：' + (k >= 3 ? '年初一至三休息三日' : k === 1 ? '淨係年初一休息，年初二起開舖' : '照開（跟公眾假期做法）') + '，新年頭幾日行街整機嘅人少，返工後客人慢慢返嚟。休息日照出人工。', 1); }
     else if (rlCnyWeek(nw + 1)) { addEff('demand', 1.15, 1); glog('節日', '年廿幾：好多人趕喺新年前整好部機，查詢多咗。'); }
     G.s.lockF = rlImei().f;
   }

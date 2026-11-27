@@ -9,7 +9,7 @@ out = os.path.join(root, 'shots'); os.makedirs(out, exist_ok=True)
 SHOTS = len(sys.argv) > 1
 errs = []
 def shot(pg, name):
-    if SHOTS: pg.screenshot(path=os.path.join(out, 'v1915_' + name + '.png'))
+    if SHOTS: pg.screenshot(path=os.path.join(out, 'v1916_' + name + '.png'))
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
     pg = b.new_page(viewport={'width': 1440, 'height': 900}, color_scheme='dark')
@@ -905,6 +905,19 @@ with sync_playwright() as p:
       G=JSON.parse(sv); return o; }""")
     print('v1915', r)
     if not all(r.values()): errs.append('v1.9.15 ' + json.dumps(r, ensure_ascii=False))
+    # v1.9.16：目標完成／未完成唔再顯示、一人檔目標、營業日逐日揀、每人返工日、農曆新年
+    r = pg.evaluate("""() => { const o={}; const sv=JSON.stringify(G);
+      G.goal=G.goal||{}; G.goal.st=1; o.g1=goalChip()===''; G.goal.st=-1; o.g2=goalChip()===''; G.goal.st=0; o.g0=G.sc in GOALS ? /目標/.test(goalChip()) : true;
+      o.solo=GOALS.solo.n.indexOf('200,000')>=0 && /200k/.test(GOALS.solo.prog());
+      G.openW=null; G.openWN=null; G.days=6; ACT.openDay('6'); o.pend=!!G.openWN && G.openWN[6]===1 && !isOpenDay(7*20+6); shApply(); o.sun=isOpenDay(7*20+6) && G.days===7 && !G.openWN;
+      ACT.openDay('2'); shApply(); o.wed=!isOpenDay(7*20+2) && openDays().length===6 && G.days===6;
+      const w0=workDays('owner').length; ACT.shWd('owner:0'); o.wd=workDays('owner').length===w0-1 && workDays('owner').indexOf(0)<0; ACT.shWd('owner:2'); o.wdClosed=workDays('owner').indexOf(2)<0;
+      PANEL={id:'staff', sub:'shift'}; const h=PBODY.staff(); o.ui=/data-act="openDay"/.test(h) && /data-act="shWd"/.test(h) && /data-act="cnyPol"/.test(h) && /data-act="shWd" data-v="owner:2"[^>]*disabled/.test(h); PANEL=null;
+      G.openW=[1,1,1,1,1,1,1]; const c=35; G.cnyPol='close3'; o.c3=!isOpenDay(c) && !isOpenDay(c+1) && !isOpenDay(c+2) && isOpenDay(c+3);
+      G.cnyPol='close1'; o.c1=!isOpenDay(c) && isOpenDay(c+1); G.cnyPol='hol'; G.holPol='open'; o.ch=isOpenDay(c) && holOf(c+1).n==='農曆年初二' && holOf(c+1).stat===1; G.holPol='close'; o.chc=!isOpenDay(c);
+      G=JSON.parse(sv); return o; }""")
+    print('v1916', r)
+    if not all(r.values()): errs.append('v1.9.16 ' + json.dumps(r, ensure_ascii=False))
     # v1.5 示範模式真係行到
     r = pg.evaluate("""() => { const sv=JSON.stringify(G); showStart('street'); const w0=G.s.week; for(let i=0;i<6;i++){ G.showHold=0; showTick(); } const o={on:document.getElementById('showcap').className==='on', w:G.s.week-w0>=5, cap:/第 2 週|第 4 週|第 6 週/.test(document.getElementById('showcap').innerHTML), ai:G.s.ai.reply.lvl>=1||!!G.s.ai.reply.p}; showStop(); o.stop=!G.show && !SHOWT; G=JSON.parse(sv); MODE='game'; document.body.className='m-game'; renderGameUI(); return o; }""")
     print('show', r)

@@ -33,7 +33,9 @@ function ensureShifts() {
 function shiftOf(id) { if (!G || !G.s) return null; ensureShifts(); if (id === 'owner') return G.ownSh; const p = G.s.staff.find(x => x.name === id); return p ? p.sh : null; }
 /* 邊幾日返工：開舖日數多過返工日數嘅，輪流放（每人錯開） */
 function workDays(id) {
-  const O = openDays(), sh = shiftOf(id); if (!sh) return O; const n = Math.min(O.length, sh.dw); if (n >= O.length) return O;
+  const O = openDays(), sh = shiftOf(id); if (!sh) return O;
+  if (sh.wd) { const L = O.filter(d => sh.wd[d]); return L.length ? L : O.slice(0, 1); }   /* v1.9.16 自己揀咗星期幾返工 */
+  const n = Math.min(O.length, sh.dw); if (n >= O.length) return O;
   const i = Math.max(0, shPeople().indexOf(id)), off = O.length - n, st = (i * 2 + 1) % O.length, rest = {};
   for (let k = 0; k < off; k++) rest[O[(st + k) % O.length]] = 1;
   return O.filter(d => !rest[d]);
@@ -68,7 +70,8 @@ moraleWeek = function () {
 
 /* ---------- 每星期一：套用營業時間同排班 ---------- */
 function shApply() {
-  if (G.hrsN) { G.hrs = G.hrsN; delete G.hrsN; } applyHours(); ensureShifts();
+  if (G.hrsN) { G.hrs = G.hrsN; delete G.hrsN; } if (G.openWN) { G.openW = G.openWN; delete G.openWN; G.days = G.openW.filter(x => x).length; } applyHours(); ensureShifts();
+  shPeople().forEach(id => { const sh = shiftOf(id); if (sh && sh.wd) sh.dw = workDays(id).length; });
   G.s.staff.forEach(p => { p.h = shHours(p.sh); });
   G.s.ownerH = shHours(G.ownSh); G.s.hrsF = coverF(); G.s.hrsU = openHrsWeek() / 54;
 }
@@ -96,7 +99,7 @@ const WDN = ['一', '二', '三', '四', '五', '六', '日'];
 function shiftHTML() {
   ensureShifts(); const H = G.hrsN || G.hrs, pend = !!G.hrsN, r = coverRaw(), F = coverF();
   const stp = (act, v, lab, dis1, dis2) => '<span class="shs"><button class="mini" data-act="' + act + '" data-v="' + v + ':-1"' + (dis1 ? ' disabled' : '') + '>−</button><b class="num">' + lab + '</b><button class="mini" data-act="' + act + '" data-v="' + v + ':1"' + (dis2 ? ' disabled' : '') + '>+</button></span>';
-  let o = '<h4>營業時間</h4><div class="shgrid"><div><span>開舖</span>' + stp('hrsO', 'o', H.o + ':00', H.o <= HR_MIN, H.o >= H.c - 6) + '</div><div><span>收舖</span>' + stp('hrsO', 'c', H.c + ':00', H.c <= H.o + 6, H.c >= HR_MAX) + '</div><div><span>營業日</span><span class="seg"><button data-act="days" data-v="6" aria-pressed="' + (G.days !== 7) + '">6 日（星期日休息）</button><button data-act="days" data-v="7" aria-pressed="' + (G.days === 7) + '">7 日</button></span></div></div>';
+  let o = '<h4>營業時間</h4><div class="shgrid"><div><span>開舖</span>' + stp('hrsO', 'o', H.o + ':00', H.o <= HR_MIN, H.o >= H.c - 6) + '</div><div><span>收舖</span>' + stp('hrsO', 'c', H.c + ':00', H.c <= H.o + 6, H.c >= HR_MAX) + '</div><div><span>營業日</span>' + openDaysHTML() + '</div></div>';
   o += '<p class="hint">' + (pend ? '新營業時間下個星期一生效。' : '改咗之後下個星期一生效。') + '每週營業 ' + ((H.c - H.o) * openDays().length) + ' 個鐘（標準 54）；按人流估計新客 ×' + F.toFixed(2) + '（' + H.o + ':00 前同 ' + H.c + ':00 後嘅客唔會嚟，冇人返工嗰啲鐘都接唔到客）；水電 ×' + (openHrsWeek() / 54).toFixed(2) + '。人流權重係估算：平日食晏同 6 至 8 點最多人，週末下晝多。</p>';
   /* 每個鐘有幾多人返工（平日、星期六） */
   o += '<h4>邊個鐘有人睇舖</h4><div class="shcov">' + [0, 5].concat(isOpenDay(6) ? [6] : []).map(d => '<div class="shrow"><span>星期' + WDN[d] + '</span>' + (function () { let x = ''; for (let h = HR_MIN; h < HR_MAX; h++) { const op = h >= H.o && h < H.c, n = dutyAt(d, h); x += '<i class="' + (!op ? 'cl' : n ? 'on n' + Math.min(3, n) : 'gap') + '" title="' + h + ':00 ' + (!op ? '未開舖' : n + ' 人返工') + '">' + (op && !n ? '!' : n || '') + '</i>'; } return x; })() + '</div>').join('') + '<div class="shrow shax"><span></span>' + (function () { let x = ''; for (let h = HR_MIN; h < HR_MAX; h++) x += '<i>' + (h % 2 ? '' : h) + '</i>'; return x; })() + '</div></div>';
@@ -109,7 +112,7 @@ function shiftHTML() {
     const role = !p ? '老闆' : p.role === 'tech' ? (p.board ? '板級師傅' : '維修師傅') : p.role === 'onsite' ? '上門' : p.fix ? '前台兼維修' : '前台';
     const wd = workDays(id).map(d => WDN[d]).join('');
     o += '<div class="shr"><div class="shn"><b>' + (p ? p.name : '你') + '</b><em>' + role + ' · 星期' + wd + '</em><span class="num">每週 ' + hrs + ' 個鐘' + (p && p.h0 ? '（合約 ' + p.h0 + (ot ? '，加班 ' + ot + ' 個鐘約 ' + fmt$(Math.round(p.pay ? p.pay * ot / p.h0 : 0)) + '／月' : '') + '）' : (hrs > 60 ? '（好長，小心身體）' : '')) + '</span><span class="tag ' + (st > 4 ? 'neg' : st > 1.5 ? 'warn' : 'pos') + '">' + (!p ? '老闆' : st > 4 ? '好辛苦' : st > 1.5 ? '有啲攰' : '正常') + '</span></div>' +
-      '<div class="shc"><span class="shp"><label>上班</label>' + stp('shS', id, sh.s + ':00', sh.s <= 7, sh.s >= sh.e - 3) + '</span><span class="shp"><label>落班</label>' + stp('shE', id, sh.e + ':00', sh.e <= sh.s + 3, sh.e >= HR_MAX) + '</span><span class="shp"><label>每週</label>' + stp('shD', id, sh.dw + ' 日', sh.dw <= 1, sh.dw >= openDays().length) + '</span></div></div>';
+      '<div class="shc"><span class="shp"><label>上班</label>' + stp('shS', id, sh.s + ':00', sh.s <= 7, sh.s >= sh.e - 3) + '</span><span class="shp"><label>落班</label>' + stp('shE', id, sh.e + ':00', sh.e <= sh.s + 3, sh.e >= HR_MAX) + '</span><span class="shp shwd"><label>返工日</label>' + wdHTML(id) + '<em>' + workDays(id).length + ' 日' + (id !== 'owner' && workDays(id).length >= 7 ? '，冇休息日（《僱傭條例》每 7 日要有 1 日）' : '') + '</em></span></div></div>';
       '<span class="num">' + hrs + ' 個鐘' + (p && p.h0 ? '<em>合約 ' + p.h0 + (ot ? ' · 加班 ' + ot + '（約 ' + fmt$(Math.round(p.pay ? p.pay * ot / p.h0 : 0)) + '／月）' : '') + '</em>' : '<em>' + (hrs > 60 ? '好長，小心身體' : '') + '</em>') + '</span><span class="' + (st > 4 ? 'neg' : st > 1.5 ? 'warn' : 'pos') + '">' + (!p ? '—' : st > 4 ? '好辛苦' : st > 1.5 ? '有啲攰' : '正常') + '</span></div>';
   });
   o += '</div><p class="hint">每日做（落班 − 上班）個鐘，6 個鐘或以上扣 1 個鐘食飯。可以早過開舖返、遲過收舖走（做埋手尾），但客人只會喺營業時間嚟。月薪員工排多過合約時數，按時薪計加班錢；時薪員工按排班時數出糧。改排班即刻影響邊個喺度，引擎嘅人手鐘數下個星期一更新。</p>';
@@ -125,3 +128,21 @@ function shTouch(id) { if (G.abs) { if (!worksDay(id, G.day)) G.abs[id] = '休�
   const subs0 = PDEF.staff.subs; PDEF.staff.subs = () => { const a = subs0(); a.splice(1, 0, ['shift', '排班同營業時間', (G.hrsN || G.hrs || { o: 11, c: 20 }).o + '–' + (G.hrsN || G.hrs || { o: 11, c: 20 }).c]); return a; };
   const body0 = PBODY.staff; PBODY.staff = function () { if (PANEL.sub === 'shift') return shiftHTML(); return body0.apply(this, arguments); };
 })();
+
+/* v1.9.16 營業日：星期一至日逐日揀；每個人揀星期幾返工 */
+function openW() { return G.openW || [0, 1, 2, 3, 4, 5, 6].map(d => d < 6 || G.days === 7 ? 1 : 0); }
+function openDaysHTML() {
+  const W = G.openWN || openW(), n = W.filter(x => x).length;
+  return '<span class="seg wdseg">' + WDN.map((x, d) => '<button data-act="openDay" data-v="' + d + '" aria-pressed="' + !!W[d] + '">' + x + '</button>').join('') + '</span><em class="wdn">' + n + ' 日' + (G.openWN ? '（下星期一生效）' : '') + '</em>';
+}
+ACT.openDay = v => { const d = +v, W = (G.openWN || openW()).slice(); W[d] = W[d] ? 0 : 1; if (!W.some(x => x)) return; G.openWN = W; const C = openW(); if (W.every((x, i) => !!x === !!C[i])) delete G.openWN; };
+function wdHTML(id) {
+  const O = openDays(), wd = workDays(id);
+  return '<span class="seg wdseg sm">' + WDN.map((x, d) => '<button data-act="shWd" data-v="' + id + ':' + d + '" aria-pressed="' + (wd.indexOf(d) >= 0) + '"' + (O.indexOf(d) < 0 ? ' disabled title="唔開舖"' : '') + '>' + x + '</button>').join('') + '</span>';
+}
+ACT.shWd = v => {
+  const i = v.lastIndexOf(':'), id = v.slice(0, i), d = +v.slice(i + 1), sh = shiftOf(id); if (!sh) return;
+  if (!sh.wd) { const L = workDays(id); sh.wd = [0, 1, 2, 3, 4, 5, 6].map(x => L.indexOf(x) >= 0 ? 1 : 0); }
+  sh.wd[d] = sh.wd[d] ? 0 : 1; if (!openDays().some(x => sh.wd[x])) { sh.wd[d] = 1; return; }
+  sh.dw = workDays(id).length; shTouch(id);
+};

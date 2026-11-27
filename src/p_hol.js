@@ -11,7 +11,8 @@ const HOLS = [[1, 1, '一月一日', 1], [4, 3, '耶穌受難節', 0], [4, 4, '�
   [5, 1, '勞動節', 1], [5, 25, '佛誕翌日', 1], [6, 19, '端午節', 1], [7, 1, '香港特別行政區成立紀念日', 1], [9, 26, '中秋節翌日', 1],
   [10, 1, '國慶日', 1], [10, 19, '重陽節翌日', 1], [12, 25, '聖誕節', 1], [12, 26, '聖誕節後第一個周日', 1]].map(x => ({ doy: Math.round((Date.UTC(2026, x[0] - 1, x[1]) - Date.UTC(2026, 0, 1)) / 864e5), m: x[0], dd: x[1], n: x[2], stat: x[3] }));
 /* 第 0 至 6 日唔當假期：openDays() 用 0 至 6 代表星期一至日 */
-function holOf(d) { if (d < 7) return null; const y = d % 364; return HOLS.find(h => h.doy === y) || null; }
+const CNYN = ['農曆年初一', '農曆年初二', '農曆年初三'];
+function holOf(d) { if (d < 7) return null; const c = typeof rlCnyIdx === 'function' ? rlCnyIdx(d) : -1; if (c >= 0) return { n: CNYN[c], stat: 1, cny: 1, m: 2, dd: 17 + c }; const y = d % 364; return HOLS.find(h => h.doy === y) || null; }
 function holPol() { return G.holPol || 'open'; }
 const isOpenDay0h = isOpenDay;
 isOpenDay = function (d) { if (holOf(d) && G && holPol() === 'close') return false; return isOpenDay0h(d); };
@@ -25,7 +26,7 @@ rlAbsRoll = function () {
   const fresh = G.absD !== G.day; rlAbsRoll0h(); if (!fresh || !G.s || G.demo) return;
   /* 婚假、事假（事件批咗嘅） */
   const LV = G.leave || {}; Object.keys(LV).forEach(n => { if (LV[n] < G.day) delete LV[n]; else if (G.s.staff.some(p => p.name === n)) G.abs[n] = '請假'; });
-  const H = holOf(G.day); if (!H) { reAssignAbs(); return; }
+  const H = holOf(G.day); if (!H || !isOpenDay0h(G.day)) { reAssignAbs(); return; }   /* 本身唔開（星期幾唔開、新年休息）就唔使理 */
   const pol = holPol(), L = G.s.staff, work = L.filter(p => worksDay(p.name, G.day) && !G.abs[p.name]);
   if (pol === 'close') { L.forEach(p => { p.mood = clamp(p.mood + 2, 0, 100); }); glog('節日', '今日' + H.n + '，全店休息。' + (H.stat ? '法定假日，員工照收假日工資。' : ''), 0); }
   else if (pol === 'staffoff') { L.forEach(p => { G.abs[p.name] = '公眾假期'; p.mood = clamp(p.mood + 1, 0, 100); }); glog('節日', '今日' + H.n + '，員工放假，你自己一個睇舖。' + (H.stat ? '員工照收假日工資。' : ''), 0); }
@@ -42,7 +43,7 @@ const startWeek0h = startWeek;
 startWeek = function () {
   if (G && G.s && !G.demo) {
     const nw = G.s.week + 1, d0 = (nw - 1) * 7, hs = [];
-    for (let d = d0; d < d0 + 7; d++) { const H = holOf(d); if (H && isOpenDay0h(d)) hs.push(H); }
+    for (let d = d0; d < d0 + 7; d++) { const H = holOf(d); if (H && !H.cny && isOpenDay0h(d)) hs.push(H); }
     if (hs.length) {
       const pol = holPol(), f = pol === 'close' ? 1 - hs.length / 6 : 1 + hs.length * (pol === 'staffoff' ? 0.02 : 0.04);
       addEff('demand', f, 1); glog('節日', '今個星期有假期：' + hs.map(h => h.n + (h.stat ? '（法定假日）' : '（公眾假期）')).join('、') + '。' + (pol === 'close' ? '全店休息，少咗生意。' : '放假多人得閒行街，' + (pol === 'staffoff' ? '你一個人開，' : '') + '客會多少少。'), 0);
@@ -59,9 +60,11 @@ function holHTML() {
   const pol = holPol(), b = (v, t) => '<button data-act="holPol" data-v="' + v + '" aria-pressed="' + (pol === v) + '">' + t + '</button>';
   return '<h4>公眾假期</h4><div class="prow"><span>假期當日</span><span class="seg">' + b('open', '照開') + b('staffoff', '員工放假，你自己開') + b('close', '全店休息') + '</span></div>' +
     '<p class="hint">照開：假期人多，客多約 4%；但法定假日返工嘅員工要喺 60 日內補返一日假（法例唔可以用錢代替），遊戲當多咗一日人工，士氣 −2。員工放假：員工照收假日工資、士氣 +1，你一個人頂（排緊嘅單會派返畀你）。全店休息：冇生意，員工士氣 +2。耶穌受難節同翌日係公眾假期，唔係法定假日。日子參考政府公布嘅 2026 年公眾假期；遊戲日曆簡化，星期幾同真日曆唔一樣。客量變化係估算。</p>' +
+    '<div class="prow"><span>農曆新年</span><span class="seg">' + [['close3', '休年初一至三'], ['close1', '淨係休年初一'], ['hol', '跟上面做法']].map(x => '<button data-act="cnyPol" data-v="' + x[0] + '" aria-pressed="' + ((G.cnyPol || 'close3') === x[0]) + '">' + x[1] + '</button>').join('') + '</span></div><p class="hint">年初一至三係法定假日。好多街舖休三日；開嘅日子照「假期當日」做法（返工嘅員工要補假）。新年頭幾日客少，年廿幾客多。</p>' +
     '<div class="holl">' + holNext(6).map(x => '<span class="' + (x[1].stat ? 'st' : '') + '"><b>' + x[1].m + '月' + x[1].dd + '日</b>' + x[1].n + '<em>' + (x[0] === G.day ? '今日' : '第 ' + (Math.floor(x[0] / 7) + 1) + ' 週星期' + WD[x[0] % 7]) + (x[1].stat ? ' · 法定' : ' · 公眾') + '</em></span>').join('') + '</div>';
 }
 ACT.holPol = v => { G.holPol = v; };
+ACT.cnyPol = v => { G.cnyPol = v; };
 {
   const sh0 = shiftHTML;
   shiftHTML = function () { const h = sh0.apply(this, arguments), i = h.indexOf('<h4>邊個鐘有人睇舖</h4>'); return i >= 0 ? h.slice(0, i) + holHTML() + h.slice(i) : h + holHTML(); };

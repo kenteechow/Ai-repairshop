@@ -5,7 +5,7 @@ hoslab 用嚟拍片嘅 3D 經營模擬網頁遊戲（非牟利）。市場係香
 ## 點玩
 
 - 直接用瀏覽器打開 `dist/index.html`（或者 `dist/standalone.html`，兩個內容一樣）。音效檔喺 `dist/sound/`，要同 HTML 放埋一齊。
-- 開咗 GitHub Pages（Settings → Pages → Branch: main，資料夾 `/`）之後，網址係 `https://<帳戶>.github.io/Ai-repairshop/dist/`。
+- 網上玩：https://kenteechow.github.io/Ai-repairshop/ （`gh-pages` 分支，內容同 `dist/` 一樣）。
 - 要上網載 three.js r128（cdnjs）。
 
 ## 原始碼同建置

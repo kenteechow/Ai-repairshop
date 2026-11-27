@@ -116,6 +116,7 @@
 | 11-28 | 「當收到工單的時候，像收到錢一樣在前臺彈出一個通知吧，用黃色“工單+1”類似的東西，風格和收錢的提示差不多。然後上載github」 | v1.9.14：`p_sound.js` `tkPop`：櫃枱彈黃色「工單 +1」；上載去 GitHub `kenteechow/Ai-repairshop` main |
 | 11-28 | 「還有幫我重新安排企業商單的順序，不然老闆一個人都在弄商單的，老闆應該優先弄散客的單（做完這個商單就去散客單，再做回商單，如果沒做完的話），但是如果是緊急商單，老闆也可以選擇調整工作順序」 | v1.9.15：`p_cust.js` `ordMode` `tkPick`：老闆預設散客優先、師傅交替、可改商單優先；商單盡量派師傅、師傅幫手做；企業單面板有次序掣 |
 | 11-28 | 「哪個如果目標完成和未完成都把那個提示給刪了。而且，把一人維修檔的目標降低。同時營業時間可以選擇多少天開，同時加上新年假期。可以選擇老闆和員工星期几開工。最後上載github」 | v1.9.16：目標完咗唔顯示提示；一人檔目標 $20 萬（計分紅）；營業日七粒掣（`G.openW`）；每人返工日（`sh.wd`）；農曆新年設定（`G.cnyPol`）；推 GitHub |
+| 11-28 | 「給我能玩的網站」 | 開咗 `gh-pages` 分支（`dist/` 內容放根目錄加 `.nojekyll`），網址 https://kenteechow.github.io/Ai-repairshop/ ；Artifact 都可以直接玩 |
 
 ### 2.1 用戶對項目嘅固定要求（總表）
 
@@ -644,7 +645,7 @@ python3 tests/game_test.py [shots]    # 全流程，要印 errs []；加 shots �
 
 `game_test.py` 唔加 `shots` 係快速模式（約三分鐘）；加 `shots` 會逐步截圖（十幾分鐘，要背景執行）。佢要 playwright、`/usr/bin/google-chrome`、上一層資料夾有 `node_modules/three`（`npm i three@0.128.0`）。佢會：四個開局各行 8 週、開晒所有面板、對數；二十五個「程序×機型」由頭做到尾要滿分；多項維修（零件、等貨、分段接力）；零件按機款；次序數字唔疊埋；時間固定流逝；落手做期間時間唔郁；判斷題字數；真滑鼠拖圈；用錯批頭；陷阱扣分；工具架齊工具；設備逐件買；鏡頭操作；ITX 螺絲可見；畫面快捷掣；細畫面冇橫向溢出。
 
-發佈：同一個 Artifact slug 更新（`f40aaf79-b622-4eae-9041-518fe966f380`），上載 `dist/index.html` 同 `dist/sound/` 入面全部檔案（as `sound/檔名`）。每版要更新 `docs/CHANGELOG.md`（引用用戶原話）、`KNOWN_ISSUES.md`，同步去 claude.ai Project，打包 zip 畀用戶，推上 GitHub `kenteechow/Ai-repairshop`（main；唔包 `shots/` 同 zip）。
+發佈：同一個 Artifact slug 更新（`f40aaf79-b622-4eae-9041-518fe966f380`），上載 `dist/index.html` 同 `dist/sound/` 入面全部檔案（as `sound/檔名`）。每版要更新 `docs/CHANGELOG.md`（引用用戶原話）、`KNOWN_ISSUES.md`，同步去 claude.ai Project，打包 zip 畀用戶，推上 GitHub `kenteechow/Ai-repairshop`（main；唔包 `shots/` 同 zip），再將 `dist/` 抄去 `gh-pages` 分支根目錄推上去（網站 https://kenteechow.github.io/Ai-repairshop/ ）。
 
 ## 10. 未做同已知問題
 

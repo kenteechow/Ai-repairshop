@@ -9,7 +9,7 @@ out = os.path.join(root, 'shots'); os.makedirs(out, exist_ok=True)
 SHOTS = len(sys.argv) > 1
 errs = []
 def shot(pg, name):
-    if SHOTS: pg.screenshot(path=os.path.join(out, 'v1914_' + name + '.png'))
+    if SHOTS: pg.screenshot(path=os.path.join(out, 'v1915_' + name + '.png'))
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
     pg = b.new_page(viewport={'width': 1440, 'height': 900}, color_scheme='dark')
@@ -847,7 +847,7 @@ with sync_playwright() as p:
       /* 員工放假：員工唔返工、單派返畀你 */
       G.day=d; G.t=OPEN+60; G.holPol='staffoff'; G.absD=-1; const st=G.s.staff[0]; o.off=!st || (!onShift(st.name) && isAbsent(st.name));
       /* 照開：法定假日返工要補假，計一日人工 */
-      G.holPol='open'; G.absD=-1; const oo=G.s.oneoff; rlAbsRoll(); const working=G.s.staff.some(p=>worksDay(p.name,G.day)); o.comp=!working || G.s.oneoff<oo;
+      G.holPol='open'; G.absD=-1; const oo=G.s.oneoff; rlAbsRoll(); const working=G.s.staff.some(p=>worksDay(p.name,G.day) && !G.abs[p.name]); o.comp=!working || G.s.oneoff<oo;
       o.date=/國慶日/.test(dateStr());
       PANEL={id:'staff', sub:'shift'}; const h=PBODY.staff(); o.ui=/公眾假期/.test(h) && /data-act="holPol"/.test(h) && /class="holl"/.test(h); PANEL=null;
       /* 事件：全部有三個版本以上，每個選擇行得 */
@@ -888,6 +888,23 @@ with sync_playwright() as p:
       setTimeout(()=>{ n=0; spawnCust(t2,0); setTimeout(()=>{ o.noCust=n===0; spawnCust(t,0); setTimeout(()=>{ o.spawn=n===1; tkPop=tp; G.paused=p0; res(o); }, 1350); }, 1300); }, 1600); })""")
     print('v1914', r)
     if not all(r.values()): errs.append('v1.9.14 ' + json.dumps(r, ensure_ascii=False))
+    # v1.9.15：老闆散客優先、交替、商單優先
+    r = pg.evaluate("""() => { const o={}; const sv=JSON.stringify(G); while(G.s.staff.filter(p=>p.role==='tech').length<1) G.s.staff.push({name:'砌測', role:'tech', h:44, h0:44, pay:20000}); ensureShifts();
+      const mk=(x)=>Object.assign({id:G.tid++, cat:'phoneBasic', svc:'測試', dev:'測試機', cust:'測試', day:G.day, at:OPEN+10, mins:60, price:600, st:'queue', who:'owner', jobs:[]}, x);
+      G.tickets=G.tickets.filter(t=>t.st!=='queue'); const A=mk({cat:'sale', build:'office', biz:1, price:0, day:G.day-1, mins:120}), Bc=mk({}), A2=mk({cat:'sale', build:'office', biz:1, price:0, day:G.day-1, at:OPEN+20, mins:120}); G.tickets.push(A,Bc,A2);
+      G.wst.owner=G.wst.owner||{}; G.ordOwn='cust'; o.cust=tkPick('owner')===Bc; G.ordOwn='corp'; o.corp=tkPick('owner')===A;
+      G.ordOwn='alt'; G.wst.owner.lastBiz=1; o.alt1=tkPick('owner')===Bc; G.wst.owner.lastBiz=0; o.alt2=tkPick('owner')===A;
+      /* 散客做完先做返商單 */
+      G.ordOwn='cust'; Bc.st='done'; o.back=tkPick('owner')===A;
+      /* 新商單盡量派畀師傅 */
+      const tech=G.s.staff.find(p=>p.role==='tech'); G.tickets=G.tickets.filter(t=>t.st!=='queue'); const C=mk({cat:'sale', build:'office', biz:1, price:0, who:null}); G.tickets.push(C); G.ordOwn='cust'; assign(C); o.toStaff=C.who!=='owner';
+      /* 師傅得閒會幫手做老闆手上嘅商單 */
+      const D=mk({cat:'sale', build:'office', biz:1, price:0, who:'owner'}); G.tickets.push(D); C.st='done'; const w=tkWorkers().find(x=>x.id===tech.name); const st=tkSteal(w); o.steal=!!st && st.who===tech.name;
+      o.ui=/你（老闆）/.test(stratHTML()) && /data-act="ordSet"/.test(stratHTML()); ACT.ordSet('own:corp'); o.set=G.ordOwn==='corp';
+      const M=ensureMkt(); M.bulk={key:'office', n:6, got:0, price:3260, end:G.s.week+2}; o.panel=/你嘅次序/.test(bulkHudHTML()) && /data-act="ordSet"/.test(bulkHudHTML());
+      G=JSON.parse(sv); return o; }""")
+    print('v1915', r)
+    if not all(r.values()): errs.append('v1.9.15 ' + json.dumps(r, ensure_ascii=False))
     # v1.5 示範模式真係行到
     r = pg.evaluate("""() => { const sv=JSON.stringify(G); showStart('street'); const w0=G.s.week; for(let i=0;i<6;i++){ G.showHold=0; showTick(); } const o={on:document.getElementById('showcap').className==='on', w:G.s.week-w0>=5, cap:/第 2 週|第 4 週|第 6 週/.test(document.getElementById('showcap').innerHTML), ai:G.s.ai.reply.lvl>=1||!!G.s.ai.reply.p}; showStop(); o.stop=!G.show && !SHOWT; G=JSON.parse(sv); MODE='game'; document.body.className='m-game'; renderGameUI(); return o; }""")
     print('show', r)

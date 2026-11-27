@@ -24,6 +24,10 @@ function bulkHudHTML() {
   o += '<p class="bksub">' + S.B.n + ' · 每部 ' + fmt$(b.price) + '（零件 ' + fmt$(S.B.parts) + '，每部賺約 ' + fmt$(S.profit) + '）</p>';
   o += '<div class="bkl"><span><i class="got"></i>已交 ' + b.got + '</span><span><i class="shelf"></i>上架等交貨 ' + S.onShelf + '</span><span><i class="build"></i>砌緊／排隊砌 ' + S.inBuild + '</span><span><i class="ship"></i>零件運送中 ' + S.inShip + '</span><span class="' + (S.need ? 'warn' : '') + '"><i></i>未落單 ' + S.need + '</span></div>';
   o += '<p class="bkt' + (late ? ' neg' : '') + '">' + (done ? '已經交齊，等第 ' + b.end + ' 週結算（口碑 +0.5）。' : '要喺第 ' + S.lastWeek + ' 週完之前砌好上架（逢星期一自動交貨），仲有 ' + Math.max(0, S.daysLeft) + ' 日。' + (late ? '零件兩日先到，再要砌，未落單嗰啲好可能趕唔切。' : '')) + '交唔齊口碑 −1。</p>';
+  {   /* v1.9.15 工作次序：老闆預設散客優先；趕交貨可以改商單優先 */
+    const T = G.tickets.filter(t => t.biz && t.build === b.key && (t.st === 'queue' || t.st === 'work')), own = T.filter(t => t.who === 'owner').length;
+    o += '<div class="bko"><span>你嘅次序</span>' + ordSeg('own', ordMode('owner')) + '</div><p class="bkt">' + (T.length ? '砌機單 ' + T.length + ' 張：你手上 ' + own + ' 張，師傅 ' + (T.length - own) + ' 張。' : '') + (ordMode('owner') === 'corp' ? '而家你先做商單，散客要等。' : '你先做散客單，冇散客先砌機。' + (late || (S.inBuild && S.daysLeft <= 3) ? '<b>限期就到，可以揀「商單優先」趕貨。</b>' : '')) + '</p>';
+  }
   if (S.need) {
     const cash = cashNow(), can = Math.max(0, Math.min(S.need, Math.floor(cash / S.B.parts)));
     o += '<p class="bkw">喺邊度採購：<b>零件倉 → 二手同散裝機 → 入貨 →「網上買零件砌機」' + S.B.n + '</b>。每套零件 ' + fmt$(S.B.parts) + '，兩日後到，到咗會開一張砌機單（師傅砌，或者你落手做）。</p>';

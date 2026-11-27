@@ -164,3 +164,4 @@
 161. v1.9.13 測試入面自己 push 嘅員工，要寫死 `tr`（特質），唔係會隨機抽中「鍾意學嘢」等，令培訓週數之類嘅測試偶然失敗。
 162. v1.9.14 櫃枱彈字一律用 `popAt(字, class, 左右偏移, 上下偏移)`；新一種彈字要揀唔同偏移，唔好同收錢數字疊埋。
 163. v1.9.14 項目喺 GitHub `kenteechow/Ai-repairshop`（main）。每版：本地 `/home/claude/repairshop` 改好、測試過，抄去 clone（唔抄 `shots/`、`.git`、zip），commit 再推。
+164. v1.9.15 揀下一張單一律用 `tkPick(wid)`（跟 `ordMode`）；幫手做用 `tkSteal`，排序用 `tkSortW(wid)`；估時間用 `tkPrioW(t, wid)`。唔好再直接用 `tkPrio` 比較散客同商單。

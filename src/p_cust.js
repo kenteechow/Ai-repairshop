@@ -8,9 +8,20 @@
    全部係遊戲設定。
    ===================================================================== */
 function tkPrio(t) { return t.ct === 'rush' ? 0 : t.reg ? 1 : 2; }
+/* v1.9.15 散客單同商單（冇客人喺度等嘅單：企業批量砌機、自己砌機、回收翻新、合約保養、遙距）嘅次序
+   cust：散客優先，做緊嗰張商單做完先轉去散客，冇散客先做返商單；alt：一張散客一張商單交替；corp：商單優先（趕交貨）。
+   老闆預設散客優先，師傅預設交替。 */
+const ORDM = [['cust', '散客優先'], ['alt', '交替做'], ['corp', '商單優先']];
+function ordMode(wid) { return wid === 'owner' ? (G.ordOwn || 'cust') : (G.ordStaff || 'alt'); }
+function tkPrioW(t, wid) { const m = ordMode(wid); if (t.biz) return m === 'corp' ? -1 : m === 'cust' ? 3 : 2; return tkPrio(t); }
+function tkSortW(wid) { return (a, b) => tkPrioW(a, wid) - tkPrioW(b, wid) || (a.biz && b.biz ? bizUrg(a) - bizUrg(b) : 0) || a.day - b.day || a.at - b.at; }
+function bizUrg(t) { const M = typeof ensureMkt === 'function' ? ensureMkt() : null; return M && M.bulk && t.build === M.bulk.key ? -1 : 0; }   /* 商單之間：企業批量單先 */
 function tkPick(wid) {
   const L = G.tickets.filter(x => x.st === 'queue' && x.who === wid); if (!L.length) return null;
-  L.sort((a, b) => tkPrio(a) - tkPrio(b) || a.day - b.day || a.at - b.at); return L[0];
+  const m = ordMode(wid), st = G.wst[wid] = G.wst[wid] || {};
+  let P = L;
+  if (m === 'alt') { const C = L.filter(x => !x.biz), Bz = L.filter(x => x.biz); P = st.lastBiz ? (C.length ? C : Bz) : (Bz.length && C.every(x => x.ct !== 'rush') ? Bz : C.length ? C : Bz); }
+  P.sort(tkSortW(wid)); const t = P[0]; st.lastBiz = t.biz ? 1 : 0; return t;
 }
 /* 今日仲做唔做得切：師傅今日仲有幾多分鐘（落班或者收舖前 20 分鐘，取較早）vs 前面排緊同級或者更急嘅單 */
 function tkCanToday(t) {
@@ -19,7 +30,7 @@ function tkCanToday(t) {
   if (left <= 0) return false;
   const st = G.wst[w], cur = st && st.cur ? G.tickets.find(x => x.id === st.cur) : null;
   let ahead = cur && cur.st === 'work' ? Math.max(0, cur.left) : 0;
-  G.tickets.forEach(x => { if (x !== t && x.st === 'queue' && x.who === w && tkPrio(x) <= tkPrio(t)) ahead += x.mins; });
+  G.tickets.forEach(x => { if (x !== t && x.st === 'queue' && x.who === w && tkPrioW(x, w) <= tkPrioW(t, w)) ahead += x.mins; });
   const meal = typeof rlMeal === 'function' ? rlMeal(w) : -999, mealLeft = meal > G.t && meal < end ? 60 : 0;
   const parts = typeof skusFor === 'function' ? skusFor(t).every(id => G.stock[id] && G.stock[id].q > 0) : true;
   return parts && (ahead + t.mins) / rate * 1.3 + mealLeft <= left;   /* 保守估：多計三成時間、計埋食飯、要有齊零件 */
@@ -32,6 +43,10 @@ function tkPromise(t) {
 }
 assign = function (t) {
   const r = assign0c.apply(this, arguments);
+  if (t && t.biz && t.who === 'owner' && ordMode('owner') !== 'corp') {   /* v1.9.15 老闆散客優先：商單盡量派畀師傅 */
+    const alt = tkWorkers().filter(w => w.id !== 'owner' && !w.fix && !(typeof isAbsent === 'function' && isAbsent(w.id)) && tkCan(w, t));
+    if (alt.length) { let b = alt[0], bv = 1e9; alt.forEach(w => { const v = loadOf(w.id) / Math.max(1, w.h * wRate(w.id)); if (v < bv) { bv = v; b = w; } }); t.who = b.id; }
+  }
   if (!qwTell(t)) tkPromise(t);
   return r;
 };
@@ -98,7 +113,7 @@ stratHTML = function () {
   const R = (G.revLog || []).filter(x => x.w > G.s.week - 4), n = R.length, amt = R.reduce((a, x) => a + x.d, 0);
   const h = stratHTML0c.apply(this, arguments), at = h.indexOf('<h3>收費同營運</h3>'), add = '<h3>客人留好評</h3><div class="prow"><span>留好評 95 折</span><span class="seg"><button data-act="revDisc" data-v="1" aria-pressed="' + !!G.revDisc + '">開</button><button data-act="revDisc" data-v="0" aria-pressed="' + !G.revDisc + '">關</button></span></div>' +
     '<p class="hint">普通客（唔係熟客）取機嗰陣，叫佢喺 Google 地圖留評價就減 5%。準時取機約三成五人會留（趕時間又拖咗嘅得一成），每個好評口碑 +0.05，口碑越高加得越少。近四週：' + n + ' 個好評、讓咗 ' + fmt$(amt) + '。數字係遊戲設定。</p>' +
-    qwHTML() + '<h3>排隊次序</h3><p class="hint">趕時間嘅客先做，跟住熟客，之後先到先做。趕時間嘅客入舖時估今日做唔做得切：做唔切就講好聽日拎（照時間整好唔扣口碑）；即日整好口碑 +0.1。熟客即日整好口碑 +0.05。</p>';
+    qwHTML() + '<h3>排隊次序</h3>' + ordHTML() + '<p class="hint">散客之間：趕時間嘅客先做，跟住熟客，之後先到先做。趕時間嘅客入舖時估今日做唔做得切：做唔切就講好聽日拎（照時間整好唔扣口碑）；即日整好口碑 +0.1。熟客即日整好口碑 +0.05。</p>';
   return at >= 0 ? h.slice(0, at) + add + h.slice(at) : h + add;
 };
 ACT.revDisc = v => { G.revDisc = v === '1'; };
@@ -111,3 +126,11 @@ function qwHTML() {
     '<p class="hint">開咗之後，排隊單數超過設定，前台會同新客講大約要等幾耐（今日剩低幾個鐘加每日全店速度估），客人自己決定整唔整。肯等嘅客會等多兩日先走，走都只係口碑 −0.05（冇講嘅 −0.15）；唔整嘅即刻拎返部機走，唔扣口碑，但少咗嗰單生意。趕時間嘅客聽到要等過夜，多數唔整；熟客同板級、資料救援客肯等啲。' +
     '而家排緊 ' + L.n + ' 張、' + (L.nW % 1 ? L.nW.toFixed(1) : L.nW) + ' 個人做（前台兼維修當半個），即係每人約 ' + L.ratio.toFixed(1) + ' 張。近四週：講咗 ' + Q.length + ' 次，' + ok + ' 個肯等、' + no + ' 個唔整（少收 ' + fmt$(amt) + '）；做唔切等到走咗 ' + W.length + ' 個（退咗 ' + fmt$(wa) + '）。比率同反應係遊戲設定。</p>';
 }
+
+function ordSeg(k, cur) { return '<span class="seg">' + ORDM.map(x => '<button data-act="ordSet" data-v="' + k + ':' + x[0] + '" aria-pressed="' + (cur === x[0]) + '">' + x[1] + '</button>').join('') + '</span>'; }
+function ordHTML() {
+  const nb = G.tickets.filter(t => t.biz && (t.st === 'queue' || t.st === 'work')), no = nb.filter(t => t.who === 'owner').length;
+  return '<div class="prow"><span>你（老闆）</span>' + ordSeg('own', ordMode('owner')) + '</div><div class="prow"><span>師傅</span>' + ordSeg('staff', G.ordStaff || 'alt') + '</div>' +
+    '<p class="hint">商單係冇客人喺度等嘅單：企業批量砌機、自己砌機、回收翻新、合約保養、遙距。散客優先：做緊嗰張商單做完先轉去散客，冇散客先做返商單；交替做：一張散客一張商單（有趕時間嘅客照先做）；商單優先：趕交貨用，散客要等。你揀散客優先或者交替嗰陣，新商單會盡量派畀師傅。而家排緊 ' + nb.length + ' 張商單，' + no + ' 張喺你手上。</p>';
+}
+ACT.ordSet = v => { const p = v.split(':'); if (p[0] === 'own') G.ordOwn = p[1]; else G.ordStaff = p[1]; };

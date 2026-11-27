@@ -2,7 +2,7 @@
 
 畀下一個接手嘅人或者 AI。讀完呢份就知做咗咩、點運作、邊度改咩。細節再睇 `docs/`。
 
-最後更新：2026-11-28，v1.9.14。
+最後更新：2026-11-28，v1.9.15。
 
 ## 0. 接手嘅 AI 一定要做（用戶要求）
 
@@ -114,6 +114,7 @@
 | 11-27 | 「企業商單那裏當出現時候額外弄個面板直接在游戲ui 出現，并且指出在哪裏采購，目前完成進度多少」 | v1.9.13：新檔 `p_bulkhud.js`：畫面左邊企業批量單面板（進度、喺邊度採購、一撳落單、限期） |
 | 11-27 | 「https://github.com/kenteechow/Ai-repairshop  你把游戲上載到這裏吧」 | 11-27 未連帳戶做唔到；11-28（v1.9.14）已經推上 main |
 | 11-28 | 「當收到工單的時候，像收到錢一樣在前臺彈出一個通知吧，用黃色“工單+1”類似的東西，風格和收錢的提示差不多。然後上載github」 | v1.9.14：`p_sound.js` `tkPop`：櫃枱彈黃色「工單 +1」；上載去 GitHub `kenteechow/Ai-repairshop` main |
+| 11-28 | 「還有幫我重新安排企業商單的順序，不然老闆一個人都在弄商單的，老闆應該優先弄散客的單（做完這個商單就去散客單，再做回商單，如果沒做完的話），但是如果是緊急商單，老闆也可以選擇調整工作順序」 | v1.9.15：`p_cust.js` `ordMode` `tkPick`：老闆預設散客優先、師傅交替、可改商單優先；商單盡量派師傅、師傅幫手做；企業單面板有次序掣 |
 
 ### 2.1 用戶對項目嘅固定要求（總表）
 
@@ -165,6 +166,7 @@
 - 遊戲要好玩：有目標同結局、有隨機事件要揀、有熟客、有挑戰，舖頭會跟住變。
 - 遊戲主題係「AI 重構」：落手做同經營都要見到 AI 幫到乜、做唔到乜、會點樣錯。AI 功能要同「AI」面板嘅部署等級掛鈎。
 - 價錢要盡量跟香港行情；用戶畀過參考（換電池約 $680 起、換鍵盤約 $800 起、換屏約 $950 起、主機板維修 $1,100 至 $3,000＋、資料救援 $1,500 起、檢查費 $100 至 $300）。
+- 老闆預設先做散客單，商單（企業批量、砌機、回收等）喺做完手上嗰張之後先讓散客；趕交貨時玩家可以改次序（11-28）。
 - 要玩家跟進嘅限期任務（例如企業批量單）要喺遊戲畫面直接有面板：進度、喺邊度採購、限期（11-27）。項目要上載去 GitHub `kenteechow/Ai-repairshop`（11-27），每版更新都推上去。
 - 3D 人物要跟排班：唔喺更（未返工、收咗工、放假、食飯）就唔好喺舖頭（11-27）。每個員工要見到自己嘅士氣、特質、關係，各自影響唔同範疇；新人特質要做一段時間先知（11-27）。要有香港公眾假期同法定假日，同多啲唔同事件（11-27）。AI 崗位要可以降級同停用（11-27）。
 - 排隊太長（預設每個師傅超過 3 張）要同新客講明要等幾耐，客人自己揀整唔整；保養期內爭議要可以設做經營策略（11-27）。人手雜務（例如迷你倉攞貨派邊個）放員工面板（11-27）。
@@ -244,6 +246,7 @@
 - 每類舖要有對應嘅基本外觀（11-18）；維修店裝修要似真實香港手機電腦維修舖（燈箱招牌、玻璃櫃、配件牆、價目牌）。
 
 ## 3. 每個版本做咗咩
+- **v1.9.15**：老闆散客優先；散客／商單次序可以揀（散客優先、交替、商單優先）。
 - **v1.9.14**：新工單櫃枱彈黃色「工單 +1」；上載 GitHub。
 - **v1.9.13**：企業批量單面板。
 - **v1.9.12**：收咗工唔喺舖頭；每人士氣、特質、關係；公眾假期同十一個新事件；AI 可以降級；練習枱「二手回收」。
@@ -479,7 +482,7 @@ src/*.js  ──build.py（按次序合併，全部全域變數）──▶  dis
 | 營業時間、排班、加班錢、士氣、每個鐘人流 | `p_shift.js`（`HW` `defShift` `ensureShifts` `workDays` `onShift` `dutyAt` `coverF` `shApply` `shStrain` `moraleTarget` `moraleF` `shiftHTML` `ACT.hrsO/shS/shE/shD`）；引擎 `s.ownerH` `s.hrsF` `s.hrsU`、`staffCost` 加班；`p_core.js` `OPEN` `CLOSE`（`let`）、`tick` 按 `onShift`、`wRate` |
 | 翻新、回收每部幾耐 | `p_consts.js` `RCMIN` `RC_H` |
 | 零件統一改目標、按用量建議、佔位欄 | `p_reorg.js` `bulkSet` `bulkHTML` `sugList`（用量 `skuRate`、到貨 `leadDays`）`sugHTML` `skuRow`（`td.sp`） |
-| 排隊次序、趕時間講好取機時間、好評 95 折 | `p_cust.js` `tkPrio` `tkPick` `tkCanToday` `tkPromise`（包 `assign`、`rlQuoteTick`）`tkReview`（`G.revDisc` `G.revLog`）；口碑加減喺 `p_core.js` `finishTicket` |
+| 排隊次序、趕時間講好取機時間、好評 95 折、散客／商單次序 | `p_cust.js` `tkPrio` `ordMode` `tkPrioW` `tkSortW` `tkPick` `tkCanToday` `tkPromise`（包 `assign`、`rlQuoteTick`）`tkReview`（`G.revDisc` `G.revLog`）；口碑加減喺 `p_core.js` `finishTicket` |
 | 事件文字講零件 | `p_biz.js` `CEV` c_price／c_scandal 選項（v1.9.9 按 `G.s.grade`、`G.warr`、care AI） |
 | 排隊太長先講明（門檻、等候估算、客人肯等比率） | `p_cust.js` `qwLim`（`G.qWarn`）`qwLoad` `qwEst` `qwAccept` `qwTell` `qwHTML`；肯等嘅客走單寬限喺 `p_core.js` `tkWalk`（`t.told` `t.wd`） |
 | 保養期內爭議策略 | `p_real.js` `WPOL` `rlDisp`（`G.wPol`）`rlDispStat`；選擇效果喺 `EVENTS` 嘅 `wdisp` |

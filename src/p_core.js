@@ -132,7 +132,7 @@ function wRate(id) { const k = G.wk && G.wk.tk; if (!k) return 1; const mf = id 
   if (id === 'owner') return clamp(k.own / Math.max(1, k.oH || G.s.ownerH || SCEN[G.sc].owner.h), 0, 1.15); const p = G.s.staff.find(x => x.name === id); if (!p) return 1;
   if (p.role === 'admin') return k.fixH ? clamp((k.fix || 0) * effH(p) / k.fixH / Math.max(1, p.h) * mf, 0, 1) : 0; return clamp(effH(p) / Math.max(1, p.h) * k.techF * mf, 0, 1.15); }
 /* v1.8.9 自己手上冇單排緊，就幫手做其他人排緊隊嘅單（要做得嚟嗰類） */
-function tkSteal(w) { const t = G.tickets.filter(x => x.st === 'queue' && x.who !== w.id && !x.biz && tkCan(w, x)).sort((a, b) => (typeof tkPrio === 'function' ? tkPrio(a) - tkPrio(b) : 0) || a.day - b.day || a.at - b.at)[0]; if (t) t.who = w.id; return t || null; }
+function tkSteal(w) { const t = G.tickets.filter(x => x.st === 'queue' && x.who !== w.id && (!x.biz || (typeof ordMode === 'function' && x.who === 'owner' && ordMode('owner') !== 'corp' && !w.fix)) && tkCan(w, x)).sort(typeof tkSortW === 'function' ? tkSortW(w.id) : (a, b) => a.day - b.day || a.at - b.at)[0];   /* v1.9.15 老闆散客優先：師傅得閒會幫手做老闆手上嘅商單 */ if (t) t.who = w.id; return t || null; }
 function tkCan(w, t) { if (w.fix) return !!FIXOK[t.cat] && !t.biz; const sv = SVC.find(c => c.id === t.cat); if (t.cat === 'onsite' || t.cat === 'b2b') return !!w.onsite; if (sv && sv.hard) return !!w.board; return !w.onsite; }
 /* 做唔切：排隊未開工超過兩個營業日，客人攞返部機走（之前已入帳嘅收入退返，冇用到嘅零件成本扣返） */
 function tkWalk() {

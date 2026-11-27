@@ -509,3 +509,5 @@ body.m-sandbox #hud-bulk, body.m-title #hud-bulk, body.benching #hud-bulk { disp
 .ylc .yl, .ylc .xl { font-size: 10px; fill: var(--ink2); } .ylc .yl { text-anchor: end; } .ylc .xl { text-anchor: middle; }
 .fleg i.ll { display: inline-block; width: 18px; height: 0; border-top: 2px solid; margin-right: 5px; vertical-align: middle; background: none; } .fleg i.ll.d { border-top-style: dashed; }
 .yhow { margin: 6px 0 10px; font-size: 12.5px; } .yhow summary { cursor: pointer; color: var(--s1); font-weight: 600; } .yhow ul { margin: 6px 0 0 18px; padding: 0; line-height: 1.6; } .yhow li { margin-bottom: 4px; }
+/* v1.9.18 語言 */
+.lngrow .seg button { min-width: 64px; } .tlang { margin-top: 6px; } .tlang .prow { gap: 8px; }

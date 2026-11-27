@@ -72,7 +72,7 @@ function benchFinish() {
       if (X) { t.x2 = { job: X.job, n: X.n, add: Math.round(X.add * G.s.pm / 10) * 10, st: 'ask' }; B.x2 = t.x2; fx += ' 拆開先發現第二個問題，要決定點同客講。'; }
       else { const st = G.wst.owner; if (st && st.cur === t.id) st.cur = 0; finishTicket(t); } }
   } else fx = '練習枱，唔影響口碑。';
-  if (!fatal && sc >= 80) { G.xp[B.id] = (G.xp[B.id] || 0) + 1; if (G.xp[B.id] === 3) fx += ' 做熟咗：' + B.P.name + '解鎖一鍵全取。'; else if (G.xp[B.id] < 3) fx += ' 熟練度 ' + G.xp[B.id] + '/3。'; }
+  fx += typeof profGain === 'function' ? profGain(B.id, sc, fatal) : '';   /* v1.9.18 熟練度：分數越高加得越多，等級越高呢類單你做得越快 */
   if (t) t.hsc = sc; if (!B.P.noRec) fx += ' ' + recordRun(B.id, sc, B.mins, fatal, B.hinted, B.errs.length);
   B.result = { sc: sc, stars: stars, say: say, fx: fx, fatal: fatal }; benchUI();
 }

@@ -9,7 +9,7 @@ out = os.path.join(root, 'shots'); os.makedirs(out, exist_ok=True)
 SHOTS = len(sys.argv) > 1
 errs = []
 def shot(pg, name):
-    if SHOTS: pg.screenshot(path=os.path.join(out, 'v1917_' + name + '.png'))
+    if SHOTS: pg.screenshot(path=os.path.join(out, 'v1918_' + name + '.png'))
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
     pg = b.new_page(viewport={'width': 1440, 'height': 900}, color_scheme='dark')
@@ -928,6 +928,24 @@ with sync_playwright() as p:
       G=JSON.parse(sv); return o; }""")
     print('v1917', r)
     if not all(r.values()): errs.append('v1.9.17 ' + json.dumps(r, ensure_ascii=False))
+    # v1.9.18：落手做撳 Esc 開設定、熟練度獎勵減時間、語言
+    pg.evaluate("PANEL=null; renderGameUI(); benchStart('battery', null, 'ip14')"); pg.wait_for_timeout(400)
+    pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
+    r = {'esc': pg.evaluate("document.getElementById('modal').className==='show' && /繼續落手做/.test(document.getElementById('modal').innerHTML) && B.on")}
+    pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
+    r['esc2'] = pg.evaluate("document.getElementById('modal').className==='' && B.on")
+    pg.evaluate("benchExit(); renderGameUI();")
+    r.update(pg.evaluate("""() => new Promise(res => { const o={}; const x0=JSON.stringify(G.xp||{}); G.xp={};
+      const t1=profGain('battery',96,false); o.lv=profLv('battery')===1 && /Lv1/.test(t1) && G.xp.battery===2; const t2=profGain('battery',85,false); o.unlock=/解鎖一鍵/.test(t2) && benchUnlocked('battery');
+      o.low=/冇加/.test(profGain('screen',50,false)) && /冇加/.test(profGain('screen',99,true));
+      const t={jobs:['battery'], cat:'phoneBasic'}; o.mul=Math.abs(profMul(t)-(1-profCut('battery')))<1e-9 && profCut('battery')>0 && speedMul('owner',t)<speedMul('x',t)+1e-9 && speedMul('owner',t) < 1;
+      o.tag=/Lv2/.test(profTag('battery')); G.xp=JSON.parse(x0);
+      o.zh=toZh('佢係老闆，而家喺度')==='他是老闆，現在在這裡' && toZh('關係')==='關係' && toZh('電話')==='電話';
+      o.en=toEn('工單')==='Tickets' && toEn('第 3 週')==='Week 3' && toEn('星期一')==='Mon';
+      const d=document.createElement('div'); d.id='lngtest'; d.textContent='員工'; d.title='財務'; ACT.lang('en'); document.body.appendChild(d);
+      setTimeout(()=>{ o.dom=d.textContent==='Staff' && d.title==='Finance'; d.textContent='零件倉'; setTimeout(()=>{ o.dyn=d.textContent==='Parts'; ACT.lang('yue'); o.back=d.textContent==='零件倉' && d.title==='財務'; d.remove(); res(o); }, 50); }, 50); })"""))
+    print('v1918', r)
+    if not all(r.values()): errs.append('v1.9.18 ' + json.dumps(r, ensure_ascii=False))
     # v1.5 示範模式真係行到
     r = pg.evaluate("""() => { const sv=JSON.stringify(G); showStart('street'); const w0=G.s.week; for(let i=0;i<6;i++){ G.showHold=0; showTick(); } const o={on:document.getElementById('showcap').className==='on', w:G.s.week-w0>=5, cap:/第 2 週|第 4 週|第 6 週/.test(document.getElementById('showcap').innerHTML), ai:G.s.ai.reply.lvl>=1||!!G.s.ai.reply.p}; showStop(); o.stop=!G.show && !SHOWT; G=JSON.parse(sv); MODE='game'; document.body.className='m-game'; renderGameUI(); return o; }""")
     print('show', r)

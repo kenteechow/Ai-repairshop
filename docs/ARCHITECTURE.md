@@ -106,3 +106,4 @@ AI 相關：`deployAI` 扣建置費同排期；到期升級，`aiRamp` 頭四週
 - v1.9.8：新檔 `p_cust.js`（`p_shift.js` 之後）：排隊次序（`tkPrio` `tkPick`）、包住 `assign` 講好取機時間、`tkReview` 好評折扣、包住 `stratHTML`。
 - v1.9.12：新檔 `p_people.js`（`p_cust.js` 之後）、`p_hol.js`、`p_aidown.js`。`p_people.js` 覆寫 `moraleWeek` `personaWeek` `moraleTarget` `moraleF` `personaChip`，包 `shStrain` `aiReact` `finishTicket` `tkSteal` `retrain` `cutHours` `dismiss` `talk` `onShift` `offNow` `genCands` `hire` `update3D`；`p_hol.js` 包 `isOpenDay`（第 7 日起先計假期）`onShift` `rlAbsRoll` `startWeek` `dateStr` `pplSick` `shiftHTML`；`p_aidown.js` 包 `aiCard` `PBODY.ai`。
 - v1.9.13：新檔 `p_bulkhud.js`（`p_aidown.js` 之後），包 `renderGameUI`，自己喺 `body` 加 `#hud-bulk`。ACT 名用 `corp*`，因為 `p_reorg.js` 已經有 `bulkGo` 等（零件統一改目標）。
+- v1.9.17：新檔 `p_compare.js`（`p_bulkhud.js` 之後），`shMirror` 由 `p_core.js` `startWeek` 喺行對照店引擎之前叫；包 `oneOff`（設備、舖位類一次性對照店照畀）。

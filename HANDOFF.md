@@ -2,7 +2,7 @@
 
 畀下一個接手嘅人或者 AI。讀完呢份就知做咗咩、點運作、邊度改咩。細節再睇 `docs/`。
 
-最後更新：2026-11-28，v1.9.16。
+最後更新：2026-11-28，v1.9.17。
 
 ## 0. 接手嘅 AI 一定要做（用戶要求）
 
@@ -117,6 +117,7 @@
 | 11-28 | 「還有幫我重新安排企業商單的順序，不然老闆一個人都在弄商單的，老闆應該優先弄散客的單（做完這個商單就去散客單，再做回商單，如果沒做完的話），但是如果是緊急商單，老闆也可以選擇調整工作順序」 | v1.9.15：`p_cust.js` `ordMode` `tkPick`：老闆預設散客優先、師傅交替、可改商單優先；商單盡量派師傅、師傅幫手做；企業單面板有次序掣 |
 | 11-28 | 「哪個如果目標完成和未完成都把那個提示給刪了。而且，把一人維修檔的目標降低。同時營業時間可以選擇多少天開，同時加上新年假期。可以選擇老闆和員工星期几開工。最後上載github」 | v1.9.16：目標完咗唔顯示提示；一人檔目標 $20 萬（計分紅）；營業日七粒掣（`G.openW`）；每人返工日（`sh.wd`）；農曆新年設定（`G.cnyPol`）；推 GitHub |
 | 11-28 | 「給我能玩的網站」 | 開咗 `gh-pages` 分支（`dist/` 內容放根目錄加 `.nojekyll`），網址 https://kenteechow.github.io/Ai-repairshop/ ；Artifact 都可以直接玩 |
+| 11-28 | 「那個盈虧和對比，AI净是受益是怎麽算的，而且加入每月净利潤曲綫和口碑對比。順便問一下，隔壁店是不是用的和我一樣的經營策略和零件倉庫，而且那個728k 目前是半年收入」 | v1.9.17：答咗點計；盈虧唔計分紅；對照店跟你非 AI 嘅策略（`p_compare.js`）；年結加點計說明、每月淨利潤同口碑折線；收入寫幾多週 |
 
 ### 2.1 用戶對項目嘅固定要求（總表）
 
@@ -168,6 +169,7 @@
 - 遊戲要好玩：有目標同結局、有隨機事件要揀、有熟客、有挑戰，舖頭會跟住變。
 - 遊戲主題係「AI 重構」：落手做同經營都要見到 AI 幫到乜、做唔到乜、會點樣錯。AI 功能要同「AI」面板嘅部署等級掛鈎。
 - 價錢要盡量跟香港行情；用戶畀過參考（換電池約 $680 起、換鍵盤約 $800 起、換屏約 $950 起、主機板維修 $1,100 至 $3,000＋、資料救援 $1,500 起、檢查費 $100 至 $300）。
+- 對照店（唔用 AI）要同你一樣嘅經營策略、營業時間、事件同設備，只係冇 AI；報告要講清楚每個數點計（11-28）。盈虧唔計老闆注資同分紅（11-28）。
 - 目標完成或者未完成之後唔好再顯示目標提示（11-28）。營業日要可以逐日揀，老闆同員工要可以揀星期幾返工；農曆新年要可以揀休幾日（11-28）。
 - 老闆預設先做散客單，商單（企業批量、砌機、回收等）喺做完手上嗰張之後先讓散客；趕交貨時玩家可以改次序（11-28）。
 - 要玩家跟進嘅限期任務（例如企業批量單）要喺遊戲畫面直接有面板：進度、喺邊度採購、限期（11-27）。項目要上載去 GitHub `kenteechow/Ai-repairshop`（11-27），每版更新都推上去。
@@ -249,6 +251,7 @@
 - 每類舖要有對應嘅基本外觀（11-18）；維修店裝修要似真實香港手機電腦維修舖（燈箱招牌、玻璃櫃、配件牆、價目牌）。
 
 ## 3. 每個版本做咗咩
+- **v1.9.17**：盈虧唔計分紅；對照店跟你嘅非 AI 策略；年結點計說明、每月淨利潤同口碑折線。
 - **v1.9.16**：目標完咗唔顯示；一人檔目標降低；營業日同返工日逐日揀；農曆新年設定。
 - **v1.9.15**：老闆散客優先；散客／商單次序可以揀（散客優先、交替、商單優先）。
 - **v1.9.14**：新工單櫃枱彈黃色「工單 +1」；上載 GitHub。
@@ -356,6 +359,7 @@ src/*.js  ──build.py（按次序合併，全部全域變數）──▶  dis
 | 10.8 | `p_hol.js` | 公眾假期、節日同員工事件 | `HOLS` `holOf` `holPol` `HEV` `G.leave` `G.flu` |
 | 10.9 | `p_aidown.js` | AI 降級、停用、取消部署 | `downAI` `ACT.aiDown` `downBtns` |
 | 10.10 | `p_bulkhud.js` | 企業批量單面板 | `bulkState` `bulkHudHTML` `#hud-bulk` |
+| 10.11 | `p_compare.js` | 對照店跟你嘅非 AI 決定 | `SHM` `shMirror`（`p_core.js` `startWeek` 叫）、包 `oneOff` |
 | 11 | `p_tail.js` | 啟動 | — |
 
 樣式：`base.css`（token 同沙盒）＋`p_new.css`（遊戲同落手做；新樣式一律加喺尾）。外殼：`shell.html`。
@@ -499,6 +503,8 @@ src/*.js  ──build.py（按次序合併，全部全域變數）──▶  dis
 | 企業批量單面板（進度、採購、限期） | `p_bulkhud.js` `bulkState` `bulkHudHTML` `ACT.corpBuy`；單本身喺 `p_market.js` `MKT` 嘅 `corp`、`marketWeek`、`mktAfter`（星期一交貨） |
 | 營業日（星期幾開）、每人返工日 | `p_core.js` `isOpenDay`（`G.openW`）；`p_shift.js` `openW` `openDaysHTML` `ACT.openDay`（`G.openWN` 下星期一生效）`workDays`（`sh.wd`）`wdHTML` `ACT.shWd` |
 | 農曆新年休幾日 | `p_real.js` `rlCnyIdx` `rlCnyDay` `rlCnyClosed`（`G.cnyPol`）；假期列表 `p_hol.js` `holOf` |
+| 對照店跟邊啲設定 | `p_compare.js` `SHM`（抄嘅欄）`shMirror`；一次性照畀嘅類別喺包 `oneOff` 嗰段 |
+| 年結點計說明、折線圖 | `p_life.js` `yHow` `yLines` `yearData`（`ob` `op` `shOp` `shOo` `rw` `rsw`） |
 | 車款同外形 | `p_3d.js` `makeCar`（`taxi` `car` `mini`）、`carLights`；車隊喺 `buildStreet`「車」嗰段（`KIND`） |
 | 迷你倉攞貨工時、派畀邊個 | `p_space.js` `miniPlan` `miniWho` `miniHTML` `MINI_TRIP`（`G.miniWho`、`G.lastNeed`）；引擎 `shopStep` `adm.mini`、`ownerMini`、`techMini`；左下角 `p_ui.js` `hudHours` 第三段 |
 | 招牌同右牆收起 | `p_3d.js` `buildShop`（`W3.cutObjs`、`W3.cutLow`）、`bldFade` 開頭；掣 `ACT.showFront`（`G.showFront`） |
@@ -523,7 +529,7 @@ src/*.js  ──build.py（按次序合併，全部全域變數）──▶  dis
 | AI 學習期、員工培訓轉崗 | `p_engine.js` `learnTax`、`effH`、`shopStep` 開頭培訓嗰段 |
 | AI 報錯價、客人反感機械人 | `p_life.js` `aiWeekCosts` |
 | 培訓／減鐘／請走、士氣 | `p_life.js` `retrain`、`cutHours`、`moraleWeek`；請走後果喺 `p_core.js` `dismiss` |
-| 年結 | `p_life.js` `yearData`（`rb` `cb` `mo`）、`yearHTML`、`donut`（環形圖，其他頁都用得）、`yMonths`；顏色 `YCOL`，類別 `YREV` `YCOST`；樣式 `.yr` `.ygrid` `.ydn` `.yleg` `.ymo` `.yai` `.ych` |
+| 年結 | `p_life.js` `yearData`（`rb` `cb` `mo`，盈虧唔計 `ownFlow`）、`yearHTML`、`donut`（環形圖，其他頁都用得）、`yLines`（折線）、`yMonths`（舊柱狀，已唔用）；顏色 `YCOL`，類別 `YREV` `YCOST`；樣式 `.yr` `.ygrid` `.ydn` `.yleg` `.ymo` `.yai` `.ych` |
 | 開局目標同結局文字 | `p_life.js` `GOALS`（一人檔用 `soloGoalCash`）、`goalWeek`、`endHTML`；左上角 `goalChip`（完咗唔顯示） |
 | 香港隨機事件 | `p_life.js` `EVENTS`（加一件就加一個物件：`id`、`once`、`cond`、`w` 權重、`t` 文字、`c` 選擇）、`eventWeek`、`addEff` |
 | 熟客 | `p_life.js` `REGS`、`regPick`、`regArrive`、`regDone` |

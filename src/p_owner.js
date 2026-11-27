@@ -14,7 +14,7 @@ function purseWeek() {
 /* v1.7.5 分紅：每個月完咗，上個月舖頭利潤（經營盈虧加一次性，唔計老闆注資同提款）一半由舖頭轉入小金庫。
    舖頭要留 $20,000 週轉，唔夠就分少啲或者唔分；蝕錢嗰個月唔分。 */
 const DIV_RATE = 0.5, DIV_KEEP = 20000;
-function divProfit(c) { return Math.round(c.net - ((c.ooBy || {}).owner || 0)); }
+function divProfit(c) { return Math.round(c.net); }   /* v1.9.17 c.net 已經唔計老闆注資同分紅 */
 function divWeek() {
   const P = ensurePurse(), w = G.s.week; if (P.div === false || w < 2) return;
   const m = monIdx(w - 1); if (monIdx(w) === m || P.divM === m) return; P.divM = m;

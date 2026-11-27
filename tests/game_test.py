@@ -9,7 +9,7 @@ out = os.path.join(root, 'shots'); os.makedirs(out, exist_ok=True)
 SHOTS = len(sys.argv) > 1
 errs = []
 def shot(pg, name):
-    if SHOTS: pg.screenshot(path=os.path.join(out, 'v1916_' + name + '.png'))
+    if SHOTS: pg.screenshot(path=os.path.join(out, 'v1917_' + name + '.png'))
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
     pg = b.new_page(viewport={'width': 1440, 'height': 900}, color_scheme='dark')
@@ -365,7 +365,7 @@ with sync_playwright() as p:
       o.aiFee=aiFee.length===2 && Object.keys(G.sh.ai).every(k=>!G.sh.ai[k].lvl) ? aiFee(G.sh,50)===0 : aiFee.length===2;
       oneOff(G.s,300000,'測試注資'); Object.assign(G.s.ai.promo,{lvl:0,prev:0,p:null}); deployAI(G.s,'promo',1); orderStock(SKUS[0].id,2); o.ooCat=(G.s.ooBy.aiBuild||0)<0 && (G.s.ooBy.stock||0)<0 && ooCat(500,'售出：x')==='sale' && ooCat(-100,'利得稅')==='tax' && ooCat(-2000,'招聘開支：x')==='staff';
       advance(14); const M=finMonths(G.s), hs=G.s.hist.filter(h=>h.w&&!h.dead); const sr=(a,f)=>a.reduce((x,y)=>x+f(y),0);
-      o.sum=Math.abs(sr(M,m=>m.rev)-sr(hs,h=>h.rev))<1 && Math.abs(sr(M,m=>m.net)-sr(hs,h=>h.profit+(h.oneoff||0)))<1 && Math.abs(sr(M,m=>sr(Object.values(m.ooBy),x=>x))-sr(hs,h=>h.oneoff||0))<1;
+      o.sum=Math.abs(sr(M,m=>m.rev)-sr(hs,h=>h.rev))<1 && Math.abs(sr(M,m=>m.net)-sr(hs,h=>h.profit+(h.oneoff||0)-((h.ooBy&&h.ooBy.owner)||0)))<1 && Math.abs(sr(M,m=>sr(Object.values(m.ooBy),x=>x))-sr(hs,h=>(h.oneoff||0)-((h.ooBy&&h.ooBy.owner)||0)))<1;
       o.revBy=M.every(m=>Math.abs(sr(Object.values(m.revBy),x=>x)-m.rev)<1) && M[M.length-1].cash===hs[hs.length-1].cash;
       o.hasOo=hs.slice(-2).some(h=>h.ooBy && (h.ooBy.aiBuild||0)<0);
       openPanel('money','month'); o.mon=!!document.querySelector('.fstate') && document.querySelectorAll('.fcols .brow').length>6 && !!document.querySelector('.fch .bin') && document.querySelectorAll('.ftab tr').length===M.length+1;
@@ -516,7 +516,7 @@ with sync_playwright() as p:
     if not all(r.values()): errs.append('v1.7.4 ' + json.dumps(r, ensure_ascii=False))
     # v1.7.5：每月分紅（利潤一半入小金庫）、招牌同右牆收起、環形燈腳架
     r = pg.evaluate("""() => { const o={}, sv=JSON.stringify(G), fm=finMonths, cn=cashNow, wk=G.s.week; const P=ensurePurse();
-      let M=[{m:0, net:40000, ooBy:{owner:-5000}}]; finMonths=()=>M; let C=500000; cashNow=()=>C;
+      let M=[{m:0, net:45000, ooBy:{}}]; finMonths=()=>M; let C=500000; cashNow=()=>C;
       G.s.week=6; P.divM=null; P.div=true; P.divs=[]; const b0=P.bal; divWeek(); o.pay=P.bal-b0===22500 && P.divs[0].amt===22500 && P.divs[0].pr===45000;
       const b1=P.bal; divWeek(); o.once=P.bal===b1;
       M=[{m:1, net:-8000, ooBy:{}}]; G.s.week=10; divWeek(); o.loss=P.bal===b1 && P.divs[P.divs.length-1].amt===0;
@@ -531,7 +531,7 @@ with sync_playwright() as p:
       o.ring=bb.min.x>-w/2+0.08 && bb.min.y>=0.11 && bb.max.y<2.1 && bb.max.y>1.7 && bb.max.z<-0.2;
       const Y=yearData(); openPanel('money','year'); const yp=document.getElementById('panel');
       const rs=YREV.reduce((a,r)=>a+(Y.rb[r[0]]||0),0); o.yRev=Math.abs(rs-Y.rev)<2; o.yPie=yp.querySelectorAll('.ydn').length===2 && yp.querySelectorAll('.ydn circle[data-tip]').length>=3;
-      o.yMon=yp.querySelectorAll('.ymo rect[data-tip]').length===Y.mo.length && Y.mo.length>0 && Math.abs(Y.mo.reduce((a,m)=>a+m.me,0)-Y.net)<2;
+      o.yMon=yp.querySelectorAll('.ylc circle[data-tip]').length>=Y.mo.length && Y.mo.length>0 && Math.abs(Y.mo.reduce((a,m)=>a+m.me,0)-Y.net)<2;
       o.yAI=yp.querySelectorAll('.yai').length===DEPTS.length && yp.querySelectorAll('.ych').length>=7 && !!yp.querySelector('.yrep') && /始終要人做/.test(yp.innerHTML);
       PANEL=null; G=JSON.parse(sv); renderGameUI(); return o; }""")
     print('v175', r)
@@ -897,7 +897,7 @@ with sync_playwright() as p:
       /* 散客做完先做返商單 */
       G.ordOwn='cust'; Bc.st='done'; o.back=tkPick('owner')===A;
       /* 新商單盡量派畀師傅 */
-      const tech=G.s.staff.find(p=>p.role==='tech'); G.tickets=G.tickets.filter(t=>t.st!=='queue'); const C=mk({cat:'sale', build:'office', biz:1, price:0, who:null}); G.tickets.push(C); G.ordOwn='cust'; assign(C); o.toStaff=C.who!=='owner';
+      const tech=G.s.staff.find(p=>p.role==='tech'); tech.tr=['quick','loyal']; G.tickets=G.tickets.filter(t=>t.st!=='queue'); const C=mk({cat:'sale', build:'office', biz:1, price:0, who:null}); G.tickets.push(C); G.ordOwn='cust'; assign(C); o.toStaff=C.who!=='owner';
       /* 師傅得閒會幫手做老闆手上嘅商單 */
       const D=mk({cat:'sale', build:'office', biz:1, price:0, who:'owner'}); G.tickets.push(D); C.st='done'; const w=tkWorkers().find(x=>x.id===tech.name); const st=tkSteal(w); o.steal=!!st && st.who===tech.name;
       o.ui=/你（老闆）/.test(stratHTML()) && /data-act="ordSet"/.test(stratHTML()); ACT.ordSet('own:corp'); o.set=G.ordOwn==='corp';
@@ -918,6 +918,16 @@ with sync_playwright() as p:
       G=JSON.parse(sv); return o; }""")
     print('v1916', r)
     if not all(r.values()): errs.append('v1.9.16 ' + json.dumps(r, ensure_ascii=False))
+    # v1.9.17：年結盈虧唔計分紅、點計說明、每月淨利潤同口碑折線、對照店跟你嘅策略
+    r = pg.evaluate("""() => { const o={}; const sv=JSON.stringify(G);
+      const Y=yearData(), H=G.s.hist.filter(r=>r.w>=Y.w0&&r.w<=Y.w1&&!r.dead); o.net=Math.abs(Y.net - H.reduce((a,r)=>a+r.profit+(r.oneoff||0)-((r.ooBy&&r.ooBy.owner)||0),0))<1;
+      const h=yearHTML(Y,'測試'); o.how=/呢幾個數點計/.test(h) && /AI 帳單淨效益/.test(h); o.lines=(h.match(/class="ylc"/g)||[]).length===2 && (h.match(/<polyline/g)||[]).length===4; o.lab=Y.n>=52 || new RegExp(Y.n+' 週收入').test(h); o.rep=/對照店 /.test(h);
+      const M=finMonths(G.s); o.fin=M.every(c=>Math.abs(c.net-(c.op+c.oo))<1 && !('owner' in c.ooBy));
+      G.s.pm=1.2; G.s.grade='A'; G.s.hrsF=0.8; G.s.mod={demand:0.9, aifee:1.3}; G.s.stockCover=0.77; shMirror(); o.mirror=G.sh.pm===1.2 && G.sh.grade==='A' && G.sh.hrsF===0.8 && G.sh.mod.demand===0.9 && G.sh.mod.aifee===1 && G.sh.stockCover===0.77;
+      const so=G.sh.oneoff; oneOff(G.s,-1000,'添置設備：測試'); o.eq=Math.abs(G.sh.oneoff-(so-1000))<0.01; oneOff(G.s,-500,'入貨：測試'); o.stock=Math.abs(G.sh.oneoff-(so-1000))<0.01;
+      G=JSON.parse(sv); return o; }""")
+    print('v1917', r)
+    if not all(r.values()): errs.append('v1.9.17 ' + json.dumps(r, ensure_ascii=False))
     # v1.5 示範模式真係行到
     r = pg.evaluate("""() => { const sv=JSON.stringify(G); showStart('street'); const w0=G.s.week; for(let i=0;i<6;i++){ G.showHold=0; showTick(); } const o={on:document.getElementById('showcap').className==='on', w:G.s.week-w0>=5, cap:/第 2 週|第 4 週|第 6 週/.test(document.getElementById('showcap').innerHTML), ai:G.s.ai.reply.lvl>=1||!!G.s.ai.reply.p}; showStop(); o.stop=!G.show && !SHOWT; G=JSON.parse(sv); MODE='game'; document.body.className='m-game'; renderGameUI(); return o; }""")
     print('show', r)

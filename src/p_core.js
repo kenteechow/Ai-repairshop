@@ -111,7 +111,7 @@ function startWeek() {
   stockWeek(); lifeWeekBefore();
   G.pending.forEach(p => { G.s.staff.push(p); glog('人手', p.name + ' 今日返工。'); }); G.pending = [];
   const d = 0.88 + 0.24 * gr();
-  TKMODE = true; try { shopStep(G.s, { d: d, r: gr }); } finally { TKMODE = false; } shopStep(G.sh, { d: d, r: gr });
+  TKMODE = true; try { shopStep(G.s, { d: d, r: gr }); } finally { TKMODE = false; } if (typeof shMirror === 'function') shMirror(); shopStep(G.sh, { d: d, r: gr });
   G.wk = G.s.hist[G.s.hist.length - 1]; G.shwk = G.sh.hist[G.sh.hist.length - 1];
   for (; G.slog < G.s.log.length; G.slog++) { const l = G.s.log[G.slog]; if (/上線|結業|核數|利得稅/.test(l.t)) glog(/上線/.test(l.t) ? 'AI' : '財務', l.t + (l.amt ? ' ' + fmt$(l.amt) : ''), 1); }
   const w = G.s.week, mi = Math.floor((w - 1) / 52) * 12 + Math.min(11, Math.floor(((w - 1) % 52) / WPM));

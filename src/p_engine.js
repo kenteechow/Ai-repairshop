@@ -35,6 +35,9 @@ function ooCat(amt, why) {
   if (/售出/.test(why)) return 'sale';
   if (/加急|加做|大單/.test(why)) return 'extra';
   if (/套路/.test(why) && amt > 0) return 'scam';
+  if (/排隊太長/.test(why)) return 'queue';   /* v1.9.17 細分，年結同每月經營睇得清 */
+  if (/報價後客人唔整/.test(why)) return 'quote';
+  if (/取機|追客|過保養/.test(why)) return 'pickup';
   if (/賠償|退款|罰款|退貨|走單|講價|包底|充公|檢控|套路/.test(why)) return 'loss';
   if (/宣傳|廣告|活動|加班|發電機|合規|回應|私隱|轉換/.test(why)) return 'event';
   return amt >= 0 ? 'inX' : 'outX';

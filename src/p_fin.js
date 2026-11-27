@@ -2,7 +2,7 @@
    一次性收支（建置費、入貨、賣機、賠償、稅等）每週由 oneOff 分類入 hist.ooBy。 */
 const REVN = { repair: '維修', check: '檢查費（唔整都收）', retail: '配件零售', resale: '回收翻新', b2b: '企業合約', remote: '遙距支援' };
 const COSTN = { cogs: '零件成本', ret: '保養返修', wage: '員工人工', mpf: '強積金', owner: '老闆底薪', rent: '租金', util: '水電上網', ai: 'AI 月費', aiErr: 'AI 出錯損失', ins: '保險', mk: '宣傳', card: '收款手續費', misc: '雜項', rma: '壞件退貨（退返嘅錢）' };
-const OON = { owner: '老闆注資／提款', space: '舖位、裝修同迷你倉', sale: '自己賣機', extra: '加急、加做、大單', scam: '套路多收', inX: '其他收入', aiBuild: 'AI 建置費', stock: '入貨（扣返用咗嘅存貨）', equip: '設備同升級', staff: '招聘、培訓、遣散', tax: '利得稅同核數', loss: '賠償、退款同讓利', event: '事件開支（宣傳、加班等）', outX: '其他一次性' };
+const OON = { queue: '排隊太長，客人唔整', quote: '報價後客人唔整', pickup: '取機、追客同過保養收費', owner: '老闆注資／提款', space: '舖位、裝修同迷你倉', sale: '自己賣機', extra: '加急、加做、大單', scam: '套路多收', inX: '其他收入', aiBuild: 'AI 建置費', stock: '入貨（扣返用咗嘅存貨）', equip: '設備同升級', staff: '招聘、培訓、遣散', tax: '利得稅同核數', loss: '賠償、退款同讓利', event: '事件開支（宣傳、加班等）', outX: '其他一次性' };
 /* 一次性類別名：入貨淨額係正數即係用咗現有存貨，現金冇出 */
 function ooName(k, v) { return k === 'stock' && v > 0 ? '用現有存貨（現金冇出）' : OON[k] || k; }
 function monIdx(w) { return Math.floor((w - 1) / 52) * 12 + Math.min(11, Math.floor(((w - 1) % 52) / WPM)); }
@@ -20,7 +20,7 @@ function finMonths(s) {
     const ob = h.ooBy || (h.oneoff ? { [h.oneoff > 0 ? 'inX' : 'outX']: h.oneoff } : {}); for (const k in ob) addTo(c.ooBy, k, ob[k]);
     c.cogs += (h.cost || {}).cogs || 0;
   });
-  out.forEach(c => { c.op = c.rev - c.cost; c.net = c.op + c.oo; c.ooIn = Object.values(c.ooBy).filter(v => v > 0).reduce((a, b) => a + b, 0); c.ooOut = c.oo - c.ooIn; });
+  out.forEach(c => { c.op = c.rev - c.cost; c.own = c.ooBy.owner || 0; delete c.ooBy.owner; c.oo -= c.own; c.net = c.op + c.oo;   /* v1.9.17 盈虧同一次性唔計老闆注資同分紅（只係舖頭同小金庫之間轉錢），另外記喺 c.own */ c.ooIn = Object.values(c.ooBy).filter(v => v > 0).reduce((a, b) => a + b, 0); c.ooOut = c.oo - c.ooIn; });
   return out;
 }
 /* 圖表用嘅金額刻度 */
@@ -91,7 +91,7 @@ function finMonthHTML() {
   /* 月份週數唔同（例如今個月未完），用每週平均比較 */
   const D = (k, inv) => !p ? '' : p.n === c.n ? dpc(c[k], p[k], '', inv) : dpc(c[k] / c.n, p[k] / p.n, '週均對上月', inv);
   o += '<div class="kcs">' + kcard('收入', fmt$(c.rev), D('rev')) + kcard('經營開支', fmt$(c.cost), D('cost', 1)) + kcard('經營盈虧', fmt$(c.op), D('op'), c.op < 0 ? 'bad' : '') +
-    kcard('一次性淨額', fmt$(c.oo), '入 ' + fmt$(c.ooIn) + '，出 ' + fmt$(-c.ooOut), c.oo < 0 ? 'bad' : '') + kcard('本月盈虧', fmt$(c.net), D('net'), c.net < 0 ? 'bad' : '') + kcard('月底現金', fmt$(c.cash), '月頭 ' + fmt$(c.cash0)) +
+    kcard('一次性淨額', fmt$(c.oo), '入 ' + fmt$(c.ooIn) + '，出 ' + fmt$(-c.ooOut), c.oo < 0 ? 'bad' : '') + kcard('本月盈虧', fmt$(c.net), D('net'), c.net < 0 ? 'bad' : '') + kcard('月底現金', fmt$(c.cash), '月頭 ' + fmt$(c.cash0) + (c.own < 0 ? '；分紅轉去小金庫 ' + fmt$(-c.own) : c.own > 0 ? '；老闆注資 ' + fmt$(c.own) : '')) +
     kcard('完成單數', Math.round(c.jobs) + ' 單', '查詢 ' + Math.round(c.inq) + ' 個') + kcard('平均每單', fmt$((c.revBy.repair || 0) / Math.max(1, c.jobs)), '淨維修收入') + kcard('隔籬舖盈虧', sh ? fmt$(sh.net) : '—', '唔用 AI 嘅對照店') + '</div>';
   const inRows = Object.keys(c.revBy).map(k => [REVN[k] || k, c.revBy[k]]).concat(Object.keys(c.ooBy).filter(k => c.ooBy[k] > 0).map(k => [ooName(k, c.ooBy[k]), c.ooBy[k], 1]));
   const outRows = Object.keys(c.costBy).filter(k => c.costBy[k] > 0).map(k => [COSTN[k] || k, c.costBy[k]]).concat(Object.keys(c.ooBy).filter(k => c.ooBy[k] < 0).map(k => [ooName(k, c.ooBy[k]), c.ooBy[k], 1]));

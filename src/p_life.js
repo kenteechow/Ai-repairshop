@@ -118,18 +118,42 @@ function dismissQuiet(name) { const i = G.s.staff.findIndex(p => p.name === name
 /* =====================================================================
    五、年結報告
    ===================================================================== */
+/* v1.9.17 老闆注資同分紅只係舖頭同小金庫之間轉錢，唔當盈虧 */
+function ownFlow(r) { return (r.ooBy && r.ooBy.owner) || 0; }
 function yearData(upto) {
   const s = G.s, w1 = upto || s.week, w0 = Math.max(1, w1 - 51), H = s.hist.filter(r => r.w >= w0 && r.w <= w1 && !r.dead), S = G.sh.hist.filter(r => r.w >= w0 && r.w <= w1 && !r.dead);
   const sum = (A, f) => A.reduce((a, r) => a + f(r), 0), B = (G.bills || []).filter(b => b.w >= w0 && b.w <= w1), rb = {}, cb = {}, mo = {};
-  H.forEach(r => { const R = r.revBy || { repair: r.rev }; for (const k in R) rb[k] = (rb[k] || 0) + R[k]; for (const k in r.cost || {}) cb[k] = (cb[k] || 0) + r.cost[k]; const m = monIdx(r.w), M = mo[m] || (mo[m] = { m: m, me: 0, sh: 0 }); M.me += r.profit + (r.oneoff || 0); });
-  S.forEach(r => { const M = mo[monIdx(r.w)]; if (M) M.sh += r.profit + (r.oneoff || 0); });
-  return { w0: w0, w1: w1, n: H.length, jobs: sum(H, r => r.done), rev: sum(H, r => r.rev), net: sum(H, r => r.profit + (r.oneoff || 0)), shNet: sum(S, r => r.profit + (r.oneoff || 0)),
+  H.forEach(r => { const R = r.revBy || { repair: r.rev }; for (const k in R) rb[k] = (rb[k] || 0) + R[k]; for (const k in r.cost || {}) cb[k] = (cb[k] || 0) + r.cost[k]; const m = monIdx(r.w), M = mo[m] || (mo[m] = { m: m, me: 0, sh: 0 }); M.me += r.profit + (r.oneoff || 0) - ownFlow(r); M.rme = r.rep; M.n = (M.n || 0) + 1; });
+  S.forEach(r => { const M = mo[monIdx(r.w)]; if (M) { M.sh += r.profit + (r.oneoff || 0); M.rsh = r.rep; } });
+  return { w0: w0, w1: w1, n: H.length, jobs: sum(H, r => r.done), rev: sum(H, r => r.rev), net: sum(H, r => r.profit + (r.oneoff || 0) - ownFlow(r)), shNet: sum(S, r => r.profit + (r.oneoff || 0)), ownT: sum(H, ownFlow), shRev: sum(S, r => r.rev), shRep: G.sh.rep, rw: H.map(r => [r.w, r.rep]), rsw: S.map(r => [r.w, r.rep]), shDead: G.sh.dead, ob: (() => { const o = {}; H.forEach(r => { for (const k in r.ooBy || {}) if (k !== 'owner') o[k] = (o[k] || 0) + r.ooBy[k]; }); return o; })(), shOp: sum(S, r => r.profit), shOo: sum(S, r => r.oneoff || 0), op: sum(H, r => r.profit),
     admS: sum(H, r => r.admLoad0 - r.admLoad), techS: sum(H, r => Math.max(0, (r.needH0 || r.needH) - r.needH)), aiCost: sum(B, b => b.cost), aiNet: sum(B, b => b.net), aiFee: sum(H, r => r.cost.ai),
     rb: rb, cb: cb, mo: Object.values(mo).sort((x, y) => x.m - y.m),
     staff: (G.staffLog || []).filter(x => x.w >= w0 && x.w <= w1), scam: G.scam || { n: 0, hit: 0, no: 0 }, regs: Object.keys(G.regs || {}).map(k => Object.assign({ id: k }, G.regs[k])), rep: s.rep };
 }
 /* v1.7.5 年結重做：數字卡、收入同開支圓餅圖、每月盈虧對照、AI 慳咗幾多、人同熟客用標籤。
    類別色按固定次序（已跑配色檢查，深淺色都過），每塊都有文字標籤，唔靠顏色分。 */
+/* v1.9.17 折線圖：兩條線（你、對照店），有零線、軸標、滑鼠提示 */
+function yLines(S, o) {
+  const pts = S.flatMap(x => x.v); if (!pts.length) return '<p class="hint">未有數據。</p>';
+  const W = 680, Hh = 200, T = 14, Bm = 26, Lm = 52, Rm = 10, xs = [...new Set(pts.map(p => p[0]))].sort((a, b) => a - b), vs = pts.map(p => p[1]).concat(o.zero ? [0] : []);
+  let lo = Math.min(...vs), hi = Math.max(...vs); if (hi - lo < 1e-6) { hi += 1; lo -= 1; } const pad = (hi - lo) * 0.08; hi += pad; lo -= o.zero && lo >= 0 ? 0 : pad;
+  const X = x => xs.length < 2 ? (Lm + W - Rm) / 2 : Lm + (xs.indexOf(x)) / (xs.length - 1) * (W - Lm - Rm), Y = v => T + (hi - v) / (hi - lo) * (Hh - T - Bm);
+  let g = '<svg class="ylc" viewBox="0 0 ' + W + ' ' + Hh + '" role="img" aria-label="折線圖">';
+  [hi, (hi + lo) / 2, lo].forEach(v => { g += '<line x1="' + Lm + '" x2="' + (W - Rm) + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '" class="gl"/><text x="' + (Lm - 6) + '" y="' + (Y(v) + 4).toFixed(1) + '" class="yl">' + o.f(v) + '</text>'; });
+  if (o.zero && lo < 0 && hi > 0) g += '<line x1="' + Lm + '" x2="' + (W - Rm) + '" y1="' + Y(0).toFixed(1) + '" y2="' + Y(0).toFixed(1) + '" class="zl"/>';
+  xs.forEach((x, i) => { if (i % (o.every || 1) === 0 || i === xs.length - 1) g += '<text x="' + X(x).toFixed(1) + '" y="' + (Hh - 8) + '" class="xl">' + o.x(x) + '</text>'; });
+  S.forEach(s => { if (!s.v.length) return; g += '<polyline fill="none" stroke="' + s.c + '" stroke-width="2"' + (s.dash ? ' stroke-dasharray="6 4"' : '') + ' points="' + s.v.map(p => X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join(' ') + '"/>';
+    if (s.v.length <= 26) s.v.forEach(p => { g += '<circle cx="' + X(p[0]).toFixed(1) + '" cy="' + Y(p[1]).toFixed(1) + '" r="3.5" fill="' + s.c + '" stroke="var(--panel)" stroke-width="2" data-tip="' + s.n + '｜' + o.tip(p[0], p[1]) + '"/>'; }); });
+  return g + '</svg><div class="fleg">' + S.map(s => '<span><i class="ll' + (s.dash ? ' d' : '') + '" style="border-color:' + s.c + '"></i>' + s.n + '</span>').join('') + '</div>';
+}
+/* v1.9.17 點計：盈虧、對比唔用 AI、AI 帳單淨效益 */
+function yHow(Y) {
+  return '<details class="yhow"><summary>呢幾個數點計？</summary><ul>' +
+    '<li><b>盈虧 ' + fmt$(Math.round(Y.net)) + '</b>：呢段時間每週（收入 − 經營開支）加埋一次性收支（入貨、AI 建置費、設備、賠償、套路被揭發等）。唔計老闆注資同每月分紅' + (Y.ownT ? '（期間轉咗 ' + fmt$(Math.round(-Y.ownT)) + ' 入小金庫）' : '') + '，因為嗰啲只係舖頭同小金庫之間轉錢。</li>' +
+    '<li><b>對比唔用 AI ' + fmt$(Math.round(Y.net - Y.shNet)) + '</b>：你嘅盈虧減「對照店」嘅盈虧。對照店係同一間舖、同一個舖位同客源、同樣開局人手同本錢，但唔用任何 AI，做唔切就請人。v1.9.17 起佢跟你用同一套收費、零件等級、營業時間、迷你倉同設備，亦遇到同樣嘅節日、事件同對手；但佢唔使畀 AI 月費同建置費，亦冇你自己入二手貨、套路呢啲一次性收支。之前嘅星期仲係舊算法（佢用預設策略），所以舊數會有偏差。</li>' +
+    '<li><b>點解會差咁遠</b>：經營盈虧（收入減經營開支）你 ' + fmt$(Math.round(Y.op)) + '、對照店 ' + fmt$(Math.round(Y.shOp)) + '；一次性收支你 ' + fmt$(Math.round(Y.net - Y.op)) + '、對照店 ' + fmt$(Math.round(Y.shOo)) + '。你嘅一次性收支主要係：' + (Object.keys(Y.ob).filter(k => Math.abs(Y.ob[k]) >= 1).sort((a, b) => Math.abs(Y.ob[b]) - Math.abs(Y.ob[a])).slice(0, 5).map(k => (typeof ooName === 'function' ? ooName(k, Y.ob[k]) : k) + ' ' + fmt$(Math.round(Y.ob[k]))).join('、') || '冇') + '。對照店用經營引擎計：做唔切嘅客喺引擎入面直接當「接唔到」（唔會變成排隊太長唔整、走單退錢）；報價後唔整 v1.9.17 起按收入比例照扣；講價讓利、入貨存貨、套路就冇。所以就算你冇用 AI，兩間都會有差距。入貨係買咗存貨（仲喺倉），唔係蝕咗。</li>' +
+    '<li><b>AI 帳單淨效益 ' + fmt$(Math.round(Y.aiNet)) + '</b>：每週 AI 帳單加埋。慳咗嘅行政鐘 × $' + ADMIN_RATE + '、師傅診斷鐘 × $' + TECH_RATE + '，加 AI 幫你多賺同慳咗嘅錢；減 AI 月費、AI 出錯損失、建置費（攤 26 週）同遊戲入面 AI 搞錯嘅損失。慳咗嘅鐘係「唔使請人做」嘅價值，唔係現金：如果慳出嚟嘅時間冇用嚟接多啲單、亦冇減人，呢部分唔會變錢，所以可以係負數，同盈虧唔對數。</li></ul></details>';
+}
 const YCOL = ['#2a78d6', '#2f9e6e', '#d06a2a', '#7a5bbf', '#b8890c', '#c2577a'];
 const YREV = [['repair', '維修'], ['check', '檢查費'], ['resale', '回收翻新'], ['b2b', '企業合約'], ['remote', '遙距支援'], ['retail', '配件零售']];
 const YCOST = [['labor', '人工', ['wage', 'mpf', 'owner'], 2], ['parts', '零件同返修', ['cogs', 'ret', 'rma'], 4], ['place', '租金水電保險', ['rent', 'util', 'ins'], 3], ['ai', 'AI 月費同出錯', ['ai', 'aiErr'], 0], ['other', '宣傳同其他', null, 5]];
@@ -154,15 +178,16 @@ function yMonths(M) {
 function yearHTML(Y, title) {
   const kept = G.s.staff, fired = Y.staff.filter(x => /請走|辭職/.test(x.k)), tr = Y.staff.filter(x => /培訓/.test(x.k)), diff = Y.net - Y.shNet;
   let o = '<div class="yr"><h2>' + title + '</h2><p class="hint">第 ' + Y.w0 + ' 至 ' + Y.w1 + ' 週，共 ' + Y.n + ' 個星期。盈虧計埋一次性開支。</p>';
-  o += '<div class="kcs">' + kcard('完成單數', Math.round(Y.jobs).toLocaleString(), '每週平均 ' + Math.round(Y.jobs / Math.max(1, Y.n))) + kcard('收入', fmt$(Math.round(Y.rev)), '') + kcard('盈虧', fmt$(Math.round(Y.net)), '', Y.net < 0 ? 'bad' : '') +
-    kcard('對比唔用 AI', (diff >= 0 ? '+' : '') + fmt$(Math.round(diff)), '對照店 ' + fmt$(Math.round(Y.shNet)), diff < 0 ? 'bad' : '') + kcard('AI 帳單淨效益', fmt$(Math.round(Y.aiNet)), 'AI 月費 ' + fmt$(Math.round(Y.aiFee)), Y.aiNet < 0 ? 'bad' : '') + kcard('口碑', Y.rep.toFixed(0), '/ 100') + '</div>';
+  o += '<div class="kcs">' + kcard('完成單數', Math.round(Y.jobs).toLocaleString(), '每週平均 ' + Math.round(Y.jobs / Math.max(1, Y.n))) + kcard('收入', fmt$(Math.round(Y.rev)), Y.n >= 52 ? '全年' : Y.n + ' 個星期') + kcard('盈虧', fmt$(Math.round(Y.net)), '', Y.net < 0 ? 'bad' : '') +
+    kcard('對比唔用 AI', (diff >= 0 ? '+' : '') + fmt$(Math.round(diff)), '對照店 ' + fmt$(Math.round(Y.shNet)), diff < 0 ? 'bad' : '') + kcard('AI 帳單淨效益', fmt$(Math.round(Y.aiNet)), 'AI 月費 ' + fmt$(Math.round(Y.aiFee)), Y.aiNet < 0 ? 'bad' : '') + kcard('口碑', Y.rep.toFixed(0), '對照店 ' + (Y.shDead ? '已結業' : Y.shRep.toFixed(0)), Y.rep < Y.shRep ? 'bad' : '') + '</div>' + yHow(Y);
   const ri = YREV.map((r, i) => ({ n: r[1], v: Y.rb[r[0]] || 0, c: YCOL[i] })), used = {};
   const ci = YCOST.map(g => { let v = 0; if (g[2]) g[2].forEach(k => { v += Y.cb[k] || 0; used[k] = 1; }); return { k: g[0], n: g[1], v: v, c: YCOL[g[3]] }; });
   ci[4].v = Object.keys(Y.cb).filter(k => !used[k]).reduce((a, k) => a + Math.max(0, Y.cb[k]), 0);
   const ct = ci.reduce((a, x) => a + x.v, 0);
-  o += '<div class="ygrid"><section class="ycard"><h4>收入由邊度嚟</h4>' + donut(ri, kfmt(Y.rev), '全年收入') + '</section>';
+  o += '<div class="ygrid"><section class="ycard"><h4>收入由邊度嚟</h4>' + donut(ri, kfmt(Y.rev), Y.n >= 52 ? '全年收入' : Y.n + ' 週收入') + '</section>';
   o += '<section class="ycard"><h4>錢用咗去邊</h4>' + donut(ci, kfmt(ct), '經營開支') + '<p class="hint">唔計一次性開支（入貨、AI 建置費、設備等）。</p></section>';
-  o += '<section class="ycard ywide"><h4>每月盈虧：你對比唔用 AI 嘅對照店</h4>' + yMonths(Y.mo) + '</section>';
+  o += '<section class="ycard ywide"><h4>每月淨利潤：你對比唔用 AI 嘅對照店</h4>' + yLines([{ n: '你', c: '#2a78d6', v: Y.mo.map(x => [x.m, x.me]) }, { n: '對照店（唔用 AI）', c: '#d06a2a', v: Y.mo.map(x => [x.m, x.sh]), dash: 1 }], { x: m => ((m % 12) + 1) + '月', f: kfmt, zero: 1, tip: (m, v) => monName(m) + '：' + fmt$(Math.round(v)) }) + '<p class="hint">每月淨利潤＝收入 − 經營開支 ± 一次性收支（入貨、AI 建置費、設備、賠償等），唔計老闆注資同分紅。月份係 52 週除 12；未完嘅月份計到而家。</p></section>';
+  o += '<section class="ycard ywide"><h4>口碑：你對比對照店</h4>' + yLines([{ n: '你', c: '#2a78d6', v: Y.rw }, { n: '對照店（唔用 AI）', c: '#d06a2a', v: Y.rsw, dash: 1 }], { x: w => '第' + w + '週', f: v => v.toFixed(1), tip: (w, v) => '第 ' + w + ' 週：' + v.toFixed(1), every: Math.max(1, Math.ceil(Y.rw.length / 8)) }) + '<p class="hint">口碑每個星期一記一次。對照店冇你遇到嘅大部分事件（熟客、套路、落手做成績等），只跟引擎嘅客人體驗變。</p></section>';
   const fte = Y.admS / 44 / Math.max(1, Y.n), mx = Math.max(Y.admS, Y.techS, 1);
   o += '<section class="ycard"><h4>AI 慳咗幾多時間</h4><div class="yhb"><span>行政</span><b><i style="width:' + (Y.admS / mx * 100).toFixed(1) + '%"></i></b><em class="num">' + Math.round(Y.admS) + ' 個鐘</em></div><div class="yhb"><span>師傅診斷</span><b><i class="t" style="width:' + (Y.techS / mx * 100).toFixed(1) + '%"></i></b><em class="num">' + Math.round(Y.techS) + ' 個鐘</em></div><p class="hint">行政慳咗約等於 ' + fte.toFixed(1) + ' 個全職前台（每週 44 小時）。</p></section>';
   const lv = DEPTS.map(d => { const a = G.s.ai[d.id], l = a ? a.lvl : 0; return '<span class="yai l' + l + (l && !aiReal(d.id) ? ' tool' : '') + '" title="' + d.name + '"><b>' + (l ? 'L' + l : '未用') + '</b>' + d.name + '</span>'; }).join('');

@@ -108,3 +108,4 @@ AI 相關：`deployAI` 扣建置費同排期；到期升級，`aiRamp` 頭四週
 - v1.9.13：新檔 `p_bulkhud.js`（`p_aidown.js` 之後），包 `renderGameUI`，自己喺 `body` 加 `#hud-bulk`。ACT 名用 `corp*`，因為 `p_reorg.js` 已經有 `bulkGo` 等（零件統一改目標）。
 - v1.9.17：新檔 `p_compare.js`（`p_bulkhud.js` 之後），`shMirror` 由 `p_core.js` `startWeek` 喺行對照店引擎之前叫；包 `oneOff`（設備、舖位類一次性對照店照畀）。
 - v1.9.18：新檔 `p_prof.js`、`p_lang.js`（`p_compare.js` 之後）。`p_lang.js` 用 MutationObserver 喺 DOM 層轉文字，原文喺節點 `__o`、屬性喺 `__oa`；原始碼照寫粵語。
+- v1.9.20：音量拉條唔用 `data-act`（拉嘅時候唔可以重砌彈窗），`p_sound.js` 喺 `document` 聽 `input`（即時改 `sndPref()`）同 `change`（`sndSave`、試聽）。

@@ -108,10 +108,14 @@ setInterval(() => {
 
 /* ---------- 設定 ---------- */
 function sndHTML() {
-  const P = sndPref(), seg = (k, cur, L) => '<span class="seg">' + L.map(x => '<button data-act="sndSet" data-v="' + k + ':' + x[0] + '" aria-pressed="' + (String(cur) === String(x[0])) + '">' + x[1] + '</button>').join('') + '</span>';
-  return '<h3>聲音</h3><div class="prow"><span>背景音樂</span>' + seg('music', P.music, [[1, '開'], [0, '關']]) + seg('mv', P.mv, [[0.15, '細'], [0.35, '中'], [0.6, '大']]) + '</div>' +
-    '<div class="prow"><span>音效</span>' + seg('sfx', P.sfx, [[1, '開'], [0, '關']]) + seg('sv', P.sv, [[0.5, '細'], [0.8, '中'], [1, '大']]) + '</div><p class="hint">背景音樂：Sunny Afternoon Repair 兩首輪流播；落手做同暫停時會細聲啲。</p>';
+  const P = sndPref(), seg = (k, cur, L) => '<span class="seg">' + L.map(x => '<button data-act="sndSet" data-v="' + k + ':' + x[0] + '" aria-pressed="' + (String(cur) === String(x[0])) + '">' + x[1] + '</button>').join('') + '</span>',
+    sl = (k, v, lab) => '<label class="sndsl"><input type="range" min="0" max="100" step="1" value="' + Math.round(v * 100) + '" data-snd="' + k + '" aria-label="' + lab + '"><b>' + Math.round(v * 100) + '%</b></label>';
+  return '<h3>聲音</h3><div class="prow"><span>背景音樂</span>' + seg('music', P.music, [[1, '開'], [0, '關']]) + sl('mv', P.mv, '背景音樂音量') + '</div>' +
+    '<div class="prow"><span>音效</span>' + seg('sfx', P.sfx, [[1, '開'], [0, '關']]) + sl('sv', P.sv, '音效音量') + '</div><p class="hint">拉條棒調音量。背景音樂：Sunny Afternoon Repair 兩首輪流播；落手做同暫停時會細聲啲。</p>';
 }
+/* v1.9.20 音量條：拉嘅時候即時生效，放手存低，音效放手試聽一下 */
+document.addEventListener('input', e => { const el = e.target; if (!el || !el.dataset || !el.dataset.snd) return; const P = sndPref(), v = clamp(+el.value / 100, 0, 1); P[el.dataset.snd] = v; const b = el.parentNode && el.parentNode.querySelector('b'); if (b) b.textContent = Math.round(v * 100) + '%'; });
+document.addEventListener('change', e => { const el = e.target; if (!el || !el.dataset || !el.dataset.snd) return; sndSave(); if (el.dataset.snd === 'sv') sfx('click'); });
 ACT.sndSet = v => { const p = v.split(':'), P = sndPref(); P[p[0]] = +p[1]; sndSave(); if (p[0] === 'music' && !+p[1] && BGMA) BGMA.pause(); ACT.settings(); };
 const settings0s = ACT.settings;
 ACT.settings = function () { settings0s(); const m = document.querySelector('#modal .mbox, #modal'); if (m) { const d = document.createElement('div'); d.className = 'sndbox'; d.innerHTML = sndHTML(); (document.querySelector('#modal .mbox') || m).appendChild(d); } };

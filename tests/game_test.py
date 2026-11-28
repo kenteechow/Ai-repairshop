@@ -9,7 +9,7 @@ out = os.path.join(root, 'shots'); os.makedirs(out, exist_ok=True)
 SHOTS = len(sys.argv) > 1
 errs = []
 def shot(pg, name):
-    if SHOTS: pg.screenshot(path=os.path.join(out, 'v1919_' + name + '.png'))
+    if SHOTS: pg.screenshot(path=os.path.join(out, 'v1920_' + name + '.png'))
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
     pg = b.new_page(viewport={'width': 1440, 'height': 900}, color_scheme='dark')
@@ -627,7 +627,7 @@ with sync_playwright() as p:
       clr(); const sid=Object.keys(B.screws)[0], ed0=G.own.edrv; G.own.edrv=false; screwDone(sid,'un'); o.unscrew=has('unscrew'); clr(); G.own.edrv=true; screwDone(sid,'dr'); o.tightE=has('tightenE'); G.own.edrv=ed0; clr(); spawnCust(t,0); o.noShopInBench=!has('enter');
       clr(); benchErr('測試',1,0); o.berr=has('error'); clr(); B.fatal=false; benchFinish(); o.success=has('success'); clr(); benchErr('測試致命',0,1); o.fail=has('failure');
       benchExit(); P.sfx=0; clr(); sfx('click'); o.off=SFXLOG.length===0; P.sfx=1; sndSave();
-      ACT.settings(); o.ui=document.querySelectorAll('#modal [data-act=sndSet]').length===10; modal('');
+      ACT.settings(); o.ui=document.querySelectorAll('#modal [data-act=sndSet]').length===4 && document.querySelectorAll('#modal input[type=range][data-snd]').length===2; modal('');
       G=JSON.parse(sv); renderGameUI(); return o; }""")
     print('v184', r)
     if not all(r.values()): errs.append('v1.8.4 ' + json.dumps(r, ensure_ascii=False))
@@ -958,6 +958,17 @@ with sync_playwright() as p:
     pg.evaluate("ACT.lang('yue'); modal('')")
     print('v1919', r)
     if not all(r.values()): errs.append('v1.9.19 ' + json.dumps(r, ensure_ascii=False))
+    # v1.9.20：音量改拉條
+    pg.evaluate("ACT.settings()"); pg.wait_for_timeout(300)
+    r = pg.evaluate("""() => { const o={}; const S=[...document.querySelectorAll('#modal input[type=range][data-snd]')]; o.n=S.length===2; o.noSeg=!document.querySelector('#modal [data-v^="mv:"],#modal [data-v^="sv:"]'); o.def=S.map(x=>x.value).join(); return o; }""")
+    box = pg.evaluate("(() => { const e=document.querySelector('#modal input[data-snd=mv]').getBoundingClientRect(); return [e.left,e.top,e.width,e.height]; })()")
+    pg.mouse.click(box[0] + box[2] * 0.8, box[1] + box[3] / 2); pg.wait_for_timeout(200)
+    r2 = pg.evaluate("""() => { const P=sndPref(), el=document.querySelector('#modal input[data-snd=mv]'), st=JSON.parse(localStorage.getItem('hos_snd')||'{}'); return {mv: P.mv>0.65&&P.mv<0.95, lab: el.parentNode.querySelector('b').textContent===Math.round(P.mv*100)+'%', saved: Math.abs((st.mv||0)-P.mv)<0.001}; }""")
+    r.update(r2); r['def'] = r['def'] == '35,80'
+    shot(pg, 'settings_slider')
+    pg.evaluate("sndPref().mv=0.35; sndSave(); modal('')")
+    print('v1920', r)
+    if not all(r.values()): errs.append('v1.9.20 ' + json.dumps(r, ensure_ascii=False))
     pg.evaluate("ACT.start('community'); ACT.introOk(); G.paused=true;")
     # v1.5 示範模式真係行到
     r = pg.evaluate("""() => { const sv=JSON.stringify(G); showStart('street'); const w0=G.s.week; for(let i=0;i<6;i++){ G.showHold=0; showTick(); } const o={on:document.getElementById('showcap').className==='on', w:G.s.week-w0>=5, cap:/第 2 週|第 4 週|第 6 週/.test(document.getElementById('showcap').innerHTML), ai:G.s.ai.reply.lvl>=1||!!G.s.ai.reply.p}; showStop(); o.stop=!G.show && !SHOWT; G=JSON.parse(sv); MODE='game'; document.body.className='m-game'; renderGameUI(); return o; }""")

@@ -512,3 +512,8 @@ body.m-sandbox #hud-bulk, body.m-title #hud-bulk, body.benching #hud-bulk { disp
 /* v1.9.18 語言 */
 .lngrow .seg button { min-width: 64px; } .tlang { margin-top: 6px; } .tlang .prow { gap: 8px; }
 .tbrand .tset { order: 2; margin-left: auto; } .tbrand .tsnd:not(.tset) { order: 3; margin-left: 6px; }   /* v1.9.19 設定同聲音並排喺右上角 */
+
+/* v1.9.20 音量條 */
+.sndsl { display: inline-flex; align-items: center; gap: 8px; flex: 1 1 160px; min-width: 150px; }
+.sndsl input[type=range] { flex: 1; accent-color: var(--accent, #2a78d6); height: 22px; cursor: pointer; }
+.sndsl b { min-width: 40px; text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }

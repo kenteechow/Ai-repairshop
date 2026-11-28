@@ -261,7 +261,8 @@ const ACT = {
   buyEq(v) { if (buyEquip(G.s, v)) glog('財務', '添置設備：' + EQ[v].name + '。下星期一開始接到相關嘅單。', 1); },
   buyUp(v) { const p = v.split(':'); if (G.own[p[0]]) return; G.own[p[0]] = true; oneOff(G.s, -(+p[1]), '落手做升級'); glog('財務', '買咗' + (p[0] === 'edrv' ? '電動螺絲批' : '分格磁墊') + '，' + fmt$(+p[1]) + '。', 1); },
   pm(v) { G.s.pm = +v / 100; }, grade(v) { G.s.grade = v; }, nffee(v) { G.s.nffee = v === 'true'; }, days(v) { G.days = +v; }, skip(v) { G.skip = v === 'true'; },
-  settings() { if (B && B.on) { modal('<h2>設定</h2><div class="mcol"><button class="pill pri" data-act="mclose">繼續落手做</button><button class="pill" data-act="bQuit">放棄呢次落手做</button></div><p class="hint">落手做期間遊戲時間已經停咗。撳 Esc 關閉。</p>'); return; } G.paused = true; modal('<h2>設定</h2><div class="mcol"><button class="pill pri" data-act="mresume">繼續</button><button class="pill" data-act="save">存檔</button><button class="pill" data-act="resetCam">重設視角</button><button class="pill" data-act="toTitle">返回主選單</button></div><p class="hint">每日收工會自動存檔。鏡頭：左鍵拖、右鍵轉、滾輪縮放。</p>'); },
+  settings() { if (MODE !== 'game') { modal('<h2>設定</h2><div class="mcol"><button class="pill pri" data-act="mclose">關閉</button></div><p class="hint">設定會記喺呢部機嘅瀏覽器。撳 Esc 關閉。</p>'); return; }   /* v1.9.19 主選單都開到設定 */
+    if (B && B.on) { modal('<h2>設定</h2><div class="mcol"><button class="pill pri" data-act="mclose">繼續落手做</button><button class="pill" data-act="bQuit">放棄呢次落手做</button></div><p class="hint">落手做期間遊戲時間已經停咗。撳 Esc 關閉。</p>'); return; } G.paused = true; modal('<h2>設定</h2><div class="mcol"><button class="pill pri" data-act="mresume">繼續</button><button class="pill" data-act="save">存檔</button><button class="pill" data-act="resetCam">重設視角</button><button class="pill" data-act="toTitle">返回主選單</button></div><p class="hint">每日收工會自動存檔。鏡頭：左鍵拖、右鍵轉、滾輪縮放。</p>'); },
   mresume() { G.paused = false; modal(''); }, mclose() { modal(''); },
   save() { saveGame(); toast('已存檔'); },
   resetCam() { const d = shopDim(); W3.c = { tx: 0, tz: -d[1] / 2 + 1.2, yaw: 0.32, pitch: 0.78, dist: 15 + d[0] }; modal(''); G.paused = false; },
@@ -299,6 +300,7 @@ document.addEventListener('click', e => {
   f(b.dataset.v); if (MODE === 'game' && !(B && B.on)) { UIC.panel = UIC.panel === '' ? '' : null; renderGameUI(); }
 });
 document.addEventListener('keydown', e => {
+  if (MODE === 'title' && e.key === 'Escape') { if (document.getElementById('modal').className) modal(''); else ACT.settings(); return; }
   if (MODE !== 'game' || !G) return;
   if (B && B.on) { if (e.key === 'Escape') { if (document.getElementById('modal').className) modal(''); else ACT.settings(); return; } const n = parseInt(e.key, 10); if (n >= 1 && n <= B.P.tools.length) { B.tool = B.P.tools[n - 1]; benchUI(); } return; }
   if (e.code === 'Space') { e.preventDefault(); G.paused = !G.paused; }

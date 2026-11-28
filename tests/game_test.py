@@ -9,7 +9,7 @@ out = os.path.join(root, 'shots'); os.makedirs(out, exist_ok=True)
 SHOTS = len(sys.argv) > 1
 errs = []
 def shot(pg, name):
-    if SHOTS: pg.screenshot(path=os.path.join(out, 'v1918_' + name + '.png'))
+    if SHOTS: pg.screenshot(path=os.path.join(out, 'v1919_' + name + '.png'))
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
     pg = b.new_page(viewport={'width': 1440, 'height': 900}, color_scheme='dark')
@@ -946,6 +946,19 @@ with sync_playwright() as p:
       setTimeout(()=>{ o.dom=d.textContent==='Staff' && d.title==='Finance'; d.textContent='零件倉'; setTimeout(()=>{ o.dyn=d.textContent==='Parts'; ACT.lang('yue'); o.back=d.textContent==='零件倉' && d.title==='財務'; d.remove(); res(o); }, 50); }, 50); })"""))
     print('v1918', r)
     if not all(r.values()): errs.append('v1.9.18 ' + json.dumps(r, ensure_ascii=False))
+    # v1.9.19：主選單開到設定（語言、聲音），Esc 開關
+    pg.evaluate("PANEL=null; modal(''); showTitle();"); pg.wait_for_timeout(600)
+    r = {'btn': pg.evaluate("!!document.querySelector('#title .tset')")}
+    if r['btn']:
+        pg.click('#title .tset'); pg.wait_for_timeout(300)
+    r['open'] = pg.evaluate("document.getElementById('modal').className==='show' && !!document.querySelector('#modal .lngrow') && !!document.querySelector('#modal .sndbox') && !/存檔/.test(document.getElementById('modal').innerHTML)")
+    pg.keyboard.press('Escape'); pg.wait_for_timeout(200); r['esc'] = pg.evaluate("document.getElementById('modal').className===''")
+    pg.keyboard.press('Escape'); pg.wait_for_timeout(200); r['esc2'] = pg.evaluate("document.getElementById('modal').className==='show'")
+    pg.evaluate("ACT.lang('en')"); pg.wait_for_timeout(200); r['en'] = pg.evaluate("/Language/.test(document.getElementById('modal').innerText) && document.querySelector('#title .tset').textContent==='Settings'")
+    pg.evaluate("ACT.lang('yue'); modal('')")
+    print('v1919', r)
+    if not all(r.values()): errs.append('v1.9.19 ' + json.dumps(r, ensure_ascii=False))
+    pg.evaluate("ACT.start('community'); ACT.introOk(); G.paused=true;")
     # v1.5 示範模式真係行到
     r = pg.evaluate("""() => { const sv=JSON.stringify(G); showStart('street'); const w0=G.s.week; for(let i=0;i<6;i++){ G.showHold=0; showTick(); } const o={on:document.getElementById('showcap').className==='on', w:G.s.week-w0>=5, cap:/第 2 週|第 4 週|第 6 週/.test(document.getElementById('showcap').innerHTML), ai:G.s.ai.reply.lvl>=1||!!G.s.ai.reply.p}; showStop(); o.stop=!G.show && !SHOWT; G=JSON.parse(sv); MODE='game'; document.body.className='m-game'; renderGameUI(); return o; }""")
     print('show', r)

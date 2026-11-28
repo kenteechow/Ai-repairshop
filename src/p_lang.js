@@ -130,6 +130,6 @@ function langHTML() { return '<div class="prow lngrow"><span>語言</span><span 
 /* 主選單都有語言掣 */
 {
   const tr0 = typeof titleRender === 'function' ? titleRender : null;
-  if (tr0) titleRender = function () { const r = tr0.apply(this, arguments); const box = document.querySelector('#title .tbox2'); if (box && !box.querySelector('.lngrow')) { const d = document.createElement('div'); d.className = 'tlang'; d.innerHTML = langHTML(); box.appendChild(d); } return r; };
+  if (tr0) titleRender = function () { const r = tr0.apply(this, arguments); const b = document.querySelector('#title .tbrand'); if (b && !b.querySelector('.tset')) b.insertAdjacentHTML('beforeend', '<button class="tsnd tset" data-act="settings">設定</button>'); return r; };   /* v1.9.19 主選單右上角「設定」：語言、聲音 */
 }
 if (typeof document !== 'undefined') { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', langApply); else setTimeout(langApply, 0); }

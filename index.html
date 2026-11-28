@@ -623,6 +623,7 @@ body.m-sandbox #hud-bulk, body.m-title #hud-bulk, body.benching #hud-bulk { disp
 .yhow { margin: 6px 0 10px; font-size: 12.5px; } .yhow summary { cursor: pointer; color: var(--s1); font-weight: 600; } .yhow ul { margin: 6px 0 0 18px; padding: 0; line-height: 1.6; } .yhow li { margin-bottom: 4px; }
 /* v1.9.18 語言 */
 .lngrow .seg button { min-width: 64px; } .tlang { margin-top: 6px; } .tlang .prow { gap: 8px; }
+.tbrand .tset { order: 2; margin-left: auto; } .tbrand .tsnd:not(.tset) { order: 3; margin-left: 6px; }   /* v1.9.19 設定同聲音並排喺右上角 */
 
 </style>
 </head>
@@ -639,7 +640,7 @@ body.m-sandbox #hud-bulk, body.m-title #hud-bulk, body.benching #hud-bulk { disp
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 /* p_consts: 常數、服務表、開局。標「估」嘅數字係示範估算，見 docs/GAME_DATA.md */
-const VERSION = '1.9.18';
+const VERSION = '1.9.19';
 /* v1.9.5 翻新每部要幾耐（分鐘，估算）：手機檢查清數據換貼清潔；平板；手提清灰換膏重灌試電池；桌面機清灰測碟重灌 */
 const RCMIN = { phone: 40, tablet: 50, laptop: 90, pc: 75 };
 const RC_H = (0.55 * RCMIN.phone + 0.25 * RCMIN.laptop + 0.15 * RCMIN.tablet + 0.05 * RCMIN.pc) / 60;   /* 回收機按比例平均約 0.93 個鐘 */
@@ -5681,7 +5682,8 @@ const ACT = {
   buyEq(v) { if (buyEquip(G.s, v)) glog('財務', '添置設備：' + EQ[v].name + '。下星期一開始接到相關嘅單。', 1); },
   buyUp(v) { const p = v.split(':'); if (G.own[p[0]]) return; G.own[p[0]] = true; oneOff(G.s, -(+p[1]), '落手做升級'); glog('財務', '買咗' + (p[0] === 'edrv' ? '電動螺絲批' : '分格磁墊') + '，' + fmt$(+p[1]) + '。', 1); },
   pm(v) { G.s.pm = +v / 100; }, grade(v) { G.s.grade = v; }, nffee(v) { G.s.nffee = v === 'true'; }, days(v) { G.days = +v; }, skip(v) { G.skip = v === 'true'; },
-  settings() { if (B && B.on) { modal('<h2>設定</h2><div class="mcol"><button class="pill pri" data-act="mclose">繼續落手做</button><button class="pill" data-act="bQuit">放棄呢次落手做</button></div><p class="hint">落手做期間遊戲時間已經停咗。撳 Esc 關閉。</p>'); return; } G.paused = true; modal('<h2>設定</h2><div class="mcol"><button class="pill pri" data-act="mresume">繼續</button><button class="pill" data-act="save">存檔</button><button class="pill" data-act="resetCam">重設視角</button><button class="pill" data-act="toTitle">返回主選單</button></div><p class="hint">每日收工會自動存檔。鏡頭：左鍵拖、右鍵轉、滾輪縮放。</p>'); },
+  settings() { if (MODE !== 'game') { modal('<h2>設定</h2><div class="mcol"><button class="pill pri" data-act="mclose">關閉</button></div><p class="hint">設定會記喺呢部機嘅瀏覽器。撳 Esc 關閉。</p>'); return; }   /* v1.9.19 主選單都開到設定 */
+    if (B && B.on) { modal('<h2>設定</h2><div class="mcol"><button class="pill pri" data-act="mclose">繼續落手做</button><button class="pill" data-act="bQuit">放棄呢次落手做</button></div><p class="hint">落手做期間遊戲時間已經停咗。撳 Esc 關閉。</p>'); return; } G.paused = true; modal('<h2>設定</h2><div class="mcol"><button class="pill pri" data-act="mresume">繼續</button><button class="pill" data-act="save">存檔</button><button class="pill" data-act="resetCam">重設視角</button><button class="pill" data-act="toTitle">返回主選單</button></div><p class="hint">每日收工會自動存檔。鏡頭：左鍵拖、右鍵轉、滾輪縮放。</p>'); },
   mresume() { G.paused = false; modal(''); }, mclose() { modal(''); },
   save() { saveGame(); toast('已存檔'); },
   resetCam() { const d = shopDim(); W3.c = { tx: 0, tz: -d[1] / 2 + 1.2, yaw: 0.32, pitch: 0.78, dist: 15 + d[0] }; modal(''); G.paused = false; },
@@ -5719,6 +5721,7 @@ document.addEventListener('click', e => {
   f(b.dataset.v); if (MODE === 'game' && !(B && B.on)) { UIC.panel = UIC.panel === '' ? '' : null; renderGameUI(); }
 });
 document.addEventListener('keydown', e => {
+  if (MODE === 'title' && e.key === 'Escape') { if (document.getElementById('modal').className) modal(''); else ACT.settings(); return; }
   if (MODE !== 'game' || !G) return;
   if (B && B.on) { if (e.key === 'Escape') { if (document.getElementById('modal').className) modal(''); else ACT.settings(); return; } const n = parseInt(e.key, 10); if (n >= 1 && n <= B.P.tools.length) { B.tool = B.P.tools[n - 1]; benchUI(); } return; }
   if (e.code === 'Space') { e.preventDefault(); G.paused = !G.paused; }
@@ -8080,7 +8083,7 @@ function langHTML() { return '<div class="prow lngrow"><span>語言</span><span 
 /* 主選單都有語言掣 */
 {
   const tr0 = typeof titleRender === 'function' ? titleRender : null;
-  if (tr0) titleRender = function () { const r = tr0.apply(this, arguments); const box = document.querySelector('#title .tbox2'); if (box && !box.querySelector('.lngrow')) { const d = document.createElement('div'); d.className = 'tlang'; d.innerHTML = langHTML(); box.appendChild(d); } return r; };
+  if (tr0) titleRender = function () { const r = tr0.apply(this, arguments); const b = document.querySelector('#title .tbrand'); if (b && !b.querySelector('.tset')) b.insertAdjacentHTML('beforeend', '<button class="tsnd tset" data-act="settings">設定</button>'); return r; };   /* v1.9.19 主選單右上角「設定」：語言、聲音 */
 }
 if (typeof document !== 'undefined') { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', langApply); else setTimeout(langApply, 0); }
 

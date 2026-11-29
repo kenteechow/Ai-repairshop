@@ -517,3 +517,13 @@ body.m-sandbox #hud-bulk, body.m-title #hud-bulk, body.benching #hud-bulk { disp
 .sndsl { display: inline-flex; align-items: center; gap: 8px; flex: 1 1 160px; min-width: 150px; }
 .sndsl input[type=range] { flex: 1; accent-color: var(--accent, #2a78d6); height: 22px; cursor: pointer; }
 .sndsl b { min-width: 40px; text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+/* v1.9.21 零件捨棄 */
+.stk td.bt .dropbtn { margin-left: 6px; color: var(--neg, #c0392b); border-color: color-mix(in srgb, var(--neg, #c0392b) 45%, transparent); }
+.stk td.bt .dropbtn:disabled { opacity: .35; }
+.dropl { display: flex; flex-direction: column; gap: 8px; margin: 10px 0; }
+.dropr { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--line, #ccc); border-radius: 10px; }
+.dropr.off { opacity: .55; }
+.dropr b { display: block; font-size: 14px; }
+.dropr small { display: block; color: var(--ink2, #666); font-size: 12px; margin-top: 2px; }
+.dropb { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.dropb .warnb { color: var(--neg, #c0392b); }

@@ -9,7 +9,7 @@ out = os.path.join(root, 'shots'); os.makedirs(out, exist_ok=True)
 SHOTS = len(sys.argv) > 1
 errs = []
 def shot(pg, name):
-    if SHOTS: pg.screenshot(path=os.path.join(out, 'v1920_' + name + '.png'))
+    if SHOTS: pg.screenshot(path=os.path.join(out, 'v1921_' + name + '.png'))
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
     pg = b.new_page(viewport={'width': 1440, 'height': 900}, color_scheme='dark')
@@ -970,6 +970,24 @@ with sync_playwright() as p:
     print('v1920', r)
     if not all(r.values()): errs.append('v1.9.20 ' + json.dumps(r, ensure_ascii=False))
     pg.evaluate("ACT.start('community'); ACT.introOk(); G.paused=true;")
+    # v1.9.21：零件捨棄（取消未到、退貨、平賣、棄置）
+    r = pg.evaluate("""() => { const o={}; NOPOP=true; const id='ipbatt'; ensureStock(); G.s.cash=500000; const S=G.stock[id]; const q0=S.q, oo0=onOrder(id);
+      const c0=G.s.oneoff; o.buy=orderStock(id,6); o.paid=dropOrders(id).slice(-1)[0].pc>0;
+      o.canC=dropCanCancel(id)>=6; const v=dropValue(id,'cancel',6); const c1=G.s.oneoff; o.cancel=dropDo(id,'cancel',6)===6 && onOrder(id)===oo0 && Math.abs((G.s.oneoff-c1)-v)<1 && Math.abs(v-0.9*6*skuBuyCost(id))<2;
+      /* 到貨後退貨 */
+      orderStock(id,4); G.orders.filter(x=>x.id===id&&!x.tid).forEach(x=>x.day=G.day); const t0=G.t; G.t=Math.max(G.t,OPEN+30); stockTick(); G.t=t0; o.recv=dropCanReturn(id)>=4 && G.stock[id].q===q0+4+(oo0? 0:0) - 0 || dropCanReturn(id)>=4;
+      const q1=G.stock[id].q, c2=G.s.oneoff, rv=dropValue(id,'return',2); o.ret=dropDo(id,'return',2)===2 && G.stock[id].q===q1-2 && Math.abs(G.s.oneoff-c2-rv)<1 && rv>0;
+      G.day+=8; o.expire=dropCanReturn(id)===0; G.day-=8;
+      const q2=G.stock[id].q, c3=G.s.oneoff; o.sell=dropDo(id,'sell',1)===1 && G.stock[id].q===q2-1 && G.s.oneoff-c3>0;
+      G.stock[id].bad=1; const q3=G.stock[id].q, c4=G.s.oneoff; o.bin=dropDo(id,'bin',1)===1 && G.stock[id].q===q3-1 && G.s.oneoff===c4 && G.stock[id].bad===0;
+      o.cap=dropDo(id,'bin',9999)===q3-1 && G.stock[id].q===0;
+      /* 介面 */
+      G.stock[id].q=3; openPanel('stock','inv'); const btn=document.querySelector('[data-act=dropSku][data-v='+id+']'); o.rowBtn=!!btn && !btn.disabled && /入貨／捨棄/.test(document.getElementById('panel').innerHTML);
+      btn.click(); const m=document.getElementById('modal'); o.modal=m.className==='show' && m.querySelectorAll('.dropr').length===4 && m.querySelectorAll('[data-act=dropDo]').length>=2 && /退返供應商/.test(m.innerHTML);
+      m.querySelector('[data-act=dropDo][data-v^="'+id+':bin:"]').click(); o.click=G.stock[id].q<3 && document.getElementById('modal').className==='show';
+      modal(''); PANEL=null; delete UIC.panel; renderGameUI(); return o; }""")
+    print('v1921', r)
+    if not all(r.values()): errs.append('v1.9.21 ' + json.dumps(r, ensure_ascii=False))
     # v1.5 示範模式真係行到
     r = pg.evaluate("""() => { const sv=JSON.stringify(G); showStart('street'); const w0=G.s.week; for(let i=0;i<6;i++){ G.showHold=0; showTick(); } const o={on:document.getElementById('showcap').className==='on', w:G.s.week-w0>=5, cap:/第 2 週|第 4 週|第 6 週/.test(document.getElementById('showcap').innerHTML), ai:G.s.ai.reply.lvl>=1||!!G.s.ai.reply.p}; showStop(); o.stop=!G.show && !SHOWT; G=JSON.parse(sv); MODE='game'; document.body.className='m-game'; renderGameUI(); return o; }""")
     print('show', r)

@@ -639,6 +639,19 @@ body.m-sandbox #hud-bulk, body.m-title #hud-bulk, body.benching #hud-bulk { disp
 .dropr small { display: block; color: var(--ink2, #666); font-size: 12px; margin-top: 2px; }
 .dropb { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
 .dropb .warnb { color: var(--neg, #c0392b); }
+/* v1.9.22 返修頁 */
+.qcbars { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
+.qcb { display: grid; grid-template-columns: 190px 1fr 110px; align-items: center; gap: 10px; font-size: 13px; }
+.qcb i { height: 12px; background: color-mix(in srgb, var(--ink, #222) 7%, transparent); border-radius: 6px; overflow: hidden; display: block; }
+.qcb i b { display: block; height: 100%; border-radius: 6px; }
+.qcb em { font-style: normal; text-align: right; color: var(--ink2, #555); }
+.qctips { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
+.qctip { display: grid; grid-template-columns: 76px 1fr auto; gap: 10px; align-items: center; padding: 8px 10px; border-left: 3px solid #2a78d6; background: color-mix(in srgb, #2a78d6 6%, transparent); border-radius: 6px; font-size: 13px; }
+.qcpol { display: flex; flex-direction: column; gap: 10px; margin: 8px 0; }
+.qcpol > div { display: grid; grid-template-columns: 130px auto 1fr; gap: 10px; align-items: center; }
+.qcpol small { color: var(--ink2, #666); font-size: 12px; }
+.kc.good b { color: #1e8e4e; }
+@media (max-width: 760px) { .qcb { grid-template-columns: 1fr; } .qcpol > div { grid-template-columns: 1fr; } .qctip { grid-template-columns: 1fr; } }
 
 </style>
 </head>
@@ -655,7 +668,7 @@ body.m-sandbox #hud-bulk, body.m-title #hud-bulk, body.benching #hud-bulk { disp
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 /* p_consts: 常數、服務表、開局。標「估」嘅數字係示範估算，見 docs/GAME_DATA.md */
-const VERSION = '1.9.21';
+const VERSION = '1.9.22';
 /* v1.9.5 翻新每部要幾耐（分鐘，估算）：手機檢查清數據換貼清潔；平板；手提清灰換膏重灌試電池；桌面機清灰測碟重灌 */
 const RCMIN = { phone: 40, tablet: 50, laptop: 90, pc: 75 };
 const RC_H = (0.55 * RCMIN.phone + 0.25 * RCMIN.laptop + 0.15 * RCMIN.tablet + 0.05 * RCMIN.pc) / 60;   /* 回收機按比例平均約 0.93 個鐘 */
@@ -953,6 +966,19 @@ const DEPTS = [
     ]
   },
   {
+    id: 'qc', kind: 'cut', errW: 0.2, seal: '檢', name: '品質檢查同返修分析', who: '師傅',
+    desc: '交機前逐項測試、記低結果，返修時查返係零件、手工、誤診定次貨。冇人記嘅話，同一類錯會一直重複。（v1.9.22）',
+    load: '每張單多 1 至 3 分鐘測試記錄',
+    keep: [1, 1, 1, 1], keepN: [1, 1, 1, 1],
+    ret: [1, 0.88, 0.76, 0.64], catch: [0, 0.2, 0.45, 0.6], min: [0, 3, 1.5, 0.8], hrs: [0, 0.5, 0.4, 0.3], hrs0: [0, 0.5, 1.5, 2.5],
+    effect: ['靠師傅自己記得試，返修原因冇記錄', '測試清單逐項剔，保養返修少約一成；交機前攔到兩成', 'AI 覆核測試記錄同相片、分析返修原因：返修少約兩成半；攔到四成半', '自動測試治具加返修預測：返修少約三成半；攔到六成'],
+    levels: [
+      { title: '交機測試清單', build: 500, fee: 0, wk: 1, flow: '修好 → 師傅跟清單逐項試（充電、鏡頭、喇叭、觸控等）→ 剔晒先交機 → 返修時人手寫原因', tools: ['Google Forms', '手機相機'], guard: '全部人手；清單要師傅一齊定', steps: ['每類維修定一張清單', '交機前影低測試畫面', '返修單寫原因'] },
+      { title: 'AI 覆核測試記錄', build: 3500, fee: 600, wk: 2, flow: '師傅上載測試結果同相片 → AI 對清單搵漏咗嘅項目 → 漏咗唔畀交機 → 每週分析返修原因（零件、手工、誤診、次貨）', tools: ['Claude', 'RepairDesk', 'Google Forms'], guard: 'AI 只係提出漏項同原因，係唔係真係有問題要師傅試過先算；分析結果唔可以直接用嚟罰人', steps: ['測試記錄同工單連埋', '每週睇 AI 返修分析', '次貨多嘅渠道交老闆決定'] },
+      { title: '自動測試治具同返修預測', build: 9000, fee: 900, wk: 3, flow: '機插上治具自動試充電、電池、接口 → 結果自動入工單 → AI 按機款、師傅、零件批次預測邊張單易返修 → 高風險嘅加試', tools: ['USB-C 測試儀', '電池測試儀', 'Claude', 'RepairDesk'], guard: '治具試唔到嘅（觸控手感、外觀）仍然要人試；預測只係加試，唔可以拒絕客人', steps: ['買治具同校正', '高風險單加試清單', '每月檢討預測準唔準'] }
+    ]
+  },
+  {
     id: 'hours', kind: 'cut', errW: 0.3, seal: '時', name: '營業時間同電費', who: '老闆',
     desc: '睇每個鐘有幾多客，調整開門時間、排更同冷氣燈光，唔好喺冇客嘅時間開晒燈、坐晒人。',
     load: '每週 0.2 至 1 個鐘',
@@ -971,6 +997,8 @@ const DEPT = {}; DEPTS.forEach(d => DEPT[d.id] = d);
 /* p_engine: 店層引擎。shopStep(s, nz) 每次推一週；simulate(cfg) 跑一段時間連對照店。
    冇用任何 DOM，可以喺 node 直接跑。 */
 
+/* v1.9.22 交機前測試標準（經營策略）：返修率倍數、每張單多幾分鐘、交機前攔到嘅機會 */
+const QCSTD = { fast: { n: '快', ret: 1.25, min: -2, cat: 0 }, std: { n: '標準', ret: 1, min: 0, cat: 0.1 }, strict: { n: '嚴格', ret: 0.8, min: 5, cat: 0.35 } };
 const MOD0 = { demand: 1, price: 1, cogs: 1, rent: 1, wage: 1, aifee: 1, noshow: 1, ret: 1 };
 
 function newShop(scId, cfg) {
@@ -1133,7 +1161,7 @@ function shopStep(s, nz) {
     if ((s.b2bN || 0) < BB.cap[lBB] && nz.r() < BB.win[lBB] * aiRamp(s, 'b2b') * clamp(s.rep / 80, 0.4, 1.2)) { s.b2bN = (s.b2bN || 0) + 1; s.log.push({ w: w, t: '簽咗一份企業／學校保養合約，而家有 ' + s.b2bN + ' 份' }); }
   } else s.b2bN = 0;
   const bbN = s.b2bN || 0, remN = lRM ? inq * lvx(s, 'remote', RM.rate) : 0;
-  const lC = lvlOf(s, 'coach'), lRA = lvlOf(s, 'rma'), lPR = lvlOf(s, 'promo'), lHR = lvlOf(s, 'hours');
+  const lQC = lvlOf(s, 'qc'), lC = lvlOf(s, 'coach'), lRA = lvlOf(s, 'rma'), lPR = lvlOf(s, 'promo'), lHR = lvlOf(s, 'hours');
 
   /* 6 行政工時（AI 之後） */
   const careH = jobN * lv(s, 'care', DEPT.care.hrs);
@@ -1147,10 +1175,11 @@ function shopStep(s, nz) {
     social: s.ai.social ? lv(s, 'social', DEPT.social.hrs) * learnTax(s, 'social') : 0,
     resale: resN * (lRS ? lv(s, 'resale', RS.listH) : 0), b2b: bbN * (lBB ? lv(s, 'b2b', BB.admH) : 0), remote: remN * (lRM ? lv(s, 'remote', RM.admH) : 0),
     rma: lRA ? lv(s, 'rma', DEPT.rma.hrs) : 0, coach: lC ? lv(s, 'coach', DEPT.coach.hrs) : 0, promo: lPR ? lv(s, 'promo', DEPT.promo.hrs) : 0, hours: lHR ? lv(s, 'hours', DEPT.hours.hrs) : 0,
+    qc: lQC ? lv(s, 'qc', DEPT.qc.hrs) : 0, insp: s.inspH || 0,   /* v1.9.22 品質檢查、到貨抽驗 */
     mini: s.miniTo === 'adm' ? s.miniH || 0 : 0   /* v1.7.6 去迷你倉攞貨（派畀前台）*/
   };
   const adm0 = { reply: inq * 0.10, intake: arrive * 0.13, parts: 2 + jobN * 0.07, sched: 1 + jobN * 0.05, care: jobN * DEPT.care.hrs[0], books: 3 + jobN * 0.025, social: s.ai.social ? DEPT.social.hrs0[s.ai.social.lvl] : 0,
-    resale: resN * (lRS ? RS.listH[1] : 0), b2b: bbN * BB.admH[1], remote: remN * RM.admH[1], rma: DEPT.rma.hrs0[lRA], coach: DEPT.coach.hrs0[lC], promo: DEPT.promo.hrs0[lPR], hours: DEPT.hours.hrs0[lHR], mini: s.miniTo === 'adm' ? s.miniH || 0 : 0 };
+    resale: resN * (lRS ? RS.listH[1] : 0), b2b: bbN * BB.admH[1], remote: remN * RM.admH[1], rma: DEPT.rma.hrs0[lRA], coach: DEPT.coach.hrs0[lC], promo: DEPT.promo.hrs0[lPR], hours: DEPT.hours.hrs0[lHR], qc: DEPT.qc.hrs0[lQC], insp: s.inspH || 0, mini: s.miniTo === 'adm' ? s.miniH || 0 : 0 };
   const admLoad = Object.keys(adm).reduce((a, k) => a + adm[k], 0);
   const admLoad0 = Object.keys(adm0).reduce((a, k) => a + adm0[k], 0);
 
@@ -1206,9 +1235,11 @@ function shopStep(s, nz) {
 
   /* 10 保養期返修：上週做完嘅單，部分返轉頭 */
   const misdiag = lerp(0.05, lv(s, 'diag', [0.05, 0.042, 0.03, 0.022]), 0.4 + 0.6 * dq) + (s.review ? 0 : 0.012 * s.ai.diag.lvl);
-  const retRate = (gradeRet + misdiag) * M.ret;
+  const qcS = QCSTD[s.qcStd] || QCSTD.std, qcF = lvx(s, 'qc', DEPT.qc.ret), retK = M.ret * qcS.ret * qcF;
+  const retRate = (gradeRet + misdiag) * retK;
   const returns = s.lastDone * retRate;
-  s.carryH += returns * 0.6;
+  const retPart = s.lastDone * gradeRet * retK, retDiag = s.lastDone * misdiag * retK, qcAvoid = s.lastDone * (gradeRet + misdiag) * M.ret * qcS.ret * (1 - qcF);
+  s.carryH = Math.max(0, s.carryH + returns * 0.6 + done * (qcS.min + lvx(s, 'qc', DEPT.qc.min)) / 60);   /* v1.9.22 測試時間計入下星期師傅工時 */
   const retCost = returns * 110 * gradeCost;
   s.lastDone = done;
 
@@ -1248,7 +1279,7 @@ function shopStep(s, nz) {
   const socInq = fresh0 * socB, socGP = inq > 0 ? (socInq / inq) * (rev - cogs) : 0;
   earn.social = socGP;
   const prInq = fresh0 * (1 + socB) * promoB; earn.promo = (inq > 0 ? (prInq / inq) * (rev - cogs) : 0) + (priceM - 1) * (rev - checkRev - retailRev - resRev - bbRev - remRev);
-  const cut = { rma: -cost.rma, hours: sc.util / WPM * (s.hrsU || 1) * (1 - lvx(s, 'hours', DEPT.hours.util)) };
+  const cut = { qc: qcAvoid * (110 * gradeCost + 0.6 * 120), rma: -cost.rma, hours: sc.util / WPM * (s.hrsU || 1) * (1 - lvx(s, 'hours', DEPT.hours.util)) };
   s.lastUtil = util;
   s.ytd += profit;
 
@@ -1280,7 +1311,7 @@ function shopStep(s, nz) {
 
   s.hist.push({
     w: w, cash: s.cash, rev: rev, profit: profit, oneoff: oo, cost: cost, costSum: costSum,
-    inq: inq, booked: booked, arrive: arrive, accepted: accepted, done: done, turned: turned, lost: lost, returns: returns,
+    inq: inq, booked: booked, arrive: arrive, accepted: accepted, done: done, turned: turned, lost: lost, returns: returns, retPart: retPart, retDiag: retDiag, qcAvoid: qcAvoid,
     wait: wait, turn: turn, exp: exp, rep: s.rep, util: util, f: f, errs: errs, follow: follow, retRate: retRate,
     admLoad: admLoad, admLoad0: admLoad0, adm: adm, adm0: adm0, admCap: admCap, techCap: techCap, needH: needH, needH0: needH0,
     staffN: s.staff.length, base: s.base, dataQ: s.dataQ, cat: cat, socInq: socInq, socGP: socGP, earn: earn, cut: cut, resN: resDone, b2bN: s.b2bN || 0, remN: remN * f, slow: slow, busy: busy,
@@ -1652,7 +1683,7 @@ function aiBill() {
 }
 /* v1.4 多賺同慳成本嘅行：只列已部署嘅崗位 */
 const EARNN = { social: n => '社交媒體帶嚟約 ' + n.socInq.toFixed(1) + ' 個新查詢（毛利）', resale: n => '二手回收轉售 ' + (n.resN || 0).toFixed(1) + ' 部（毛利）', b2b: n => '企業保養合約 ' + (n.b2bN || 0) + ' 份（月費攤落呢週）', retail: () => '配件推介多賣咗（毛利）', remote: n => '遙距支援 ' + (n.remN || 0).toFixed(1) + ' 單', promo: n => n.slow ? '淡市優惠拉客（扣埋優惠）' : n.busy ? '旺市加急費' : '推廣同定價（呢週冇觸發）' };
-const CUTN = { rma: () => '壞件退貨追返嘅錢', hours: () => '慳咗嘅電費' };
+const CUTN = { qc: () => '少咗保養返修（零件同返工工時估值）', rma: () => '壞件退貨追返嘅錢', hours: () => '慳咗嘅電費' };
 function billEarn(b, r, m) {
   const E = b.earn || {}, C = b.cut || {}, h = Object.assign({ socInq: b.socInq || 0 }, b.h || {});
   const ek = Object.keys(E).filter(k => lvlOf(G.s, k) && EARNN[k]), ck = Object.keys(C).filter(k => lvlOf(G.s, k) && CUTN[k]);
@@ -4519,7 +4550,7 @@ function benchFinish() {
   let fx = '';
   if (t) {
     if (fatal) { const comp = Math.round(B.P.value * 0.6 / 100) * 100; oneOff(G.s, -comp, '整壞客機賠償：' + t.dev); G.s.rep = clamp(G.s.rep - 1.5, 5, 98); t.price = 0; fx = '賠償 ' + fmt$(comp) + '，口碑 -1.5。呢單唔收錢。'; glog('維修', '落手做 ' + t.dev + ' ' + t.svc + '：' + fatal + '。賠償 ' + fmt$(comp) + '。', 1); }
-    else { if (B.redo || (sc < 60 && Math.random() < 0.5)) t.redo = 1; const dr = clamp((sc - 70) / 60, -0.6, 0.5); G.s.rep = clamp(G.s.rep + dr, 5, 98); fx = '口碑 ' + (dr >= 0 ? '+' : '') + dr.toFixed(1) + '。'; glog('維修', '落手做 ' + t.dev + ' ' + t.svc + '：' + sc + ' 分，' + stars + ' 星。'); }
+    else { if (B.redo || (sc < 60 && Math.random() < 0.5)) { t.redo = 1; t.rc = B.redo ? 'test' : 'hand'; } const dr = clamp((sc - 70) / 60, -0.6, 0.5); G.s.rep = clamp(G.s.rep + dr, 5, 98); fx = '口碑 ' + (dr >= 0 ? '+' : '') + dr.toFixed(1) + '。'; glog('維修', '落手做 ' + t.dev + ' ' + t.svc + '：' + sc + ' 分，' + stars + ' 星。'); }
     /* 多項維修：一段做完，仲有下一段就唔交機 */
     if (t.x2 && t.x2.st === 'yes' && B.P.pid === t.x2.job) t.x2.done = 1;
     t.hdone = (t.hdone || 0) + 1; const nx = fatal ? null : handNext(t), rest = t.fault ? [] : (t.jobs || []).filter(j => !PROCS[j] || !modelFor(j, t.dev)).map(j => JOBN[j] || j);
@@ -4983,7 +5014,7 @@ const X2 = { phoneBasic: { job: 'water', n: '主板上面有入水痕跡同輕�
 function x2Decide(how) {
   const t = B.ticket, x = t && t.x2; if (!x || x.st !== 'ask') return;
   if (how === 'yes' && Math.random() < 0.65) { x.st = 'yes'; t.price += x.add; oneOff(G.s, x.add, '加做：#' + t.id + ' ' + JOBN[x.job]); B.next = PROCS[x.job].name; B.x2msg = '客人同意加做，加收 ' + fmt$(x.add) + '。撳「繼續下一段」。'; glog('維修', '#' + t.id + ' ' + t.dev + '：拆開發現第二個問題，客人同意加做' + JOBN[x.job] + '。', 0); }
-  else { if (how === 'yes') { x.st = 'declined'; B.x2msg = '同客講咗，客人話暫時唔做。你已經交代清楚，之後出事唔關你事。'; G.s.rep = clamp(G.s.rep + 0.1, 5, 98); } else { x.st = 'skip'; B.x2msg = '冇同客講，照原本張單交機。'; if (Math.random() < 0.3) t.redo = 1; }
+  else { if (how === 'yes') { x.st = 'declined'; B.x2msg = '同客講咗，客人話暫時唔做。你已經交代清楚，之後出事唔關你事。'; G.s.rep = clamp(G.s.rep + 0.1, 5, 98); } else { x.st = 'skip'; B.x2msg = '冇同客講，照原本張單交機。'; if (Math.random() < 0.3) { t.redo = 1; t.rc = 'x2'; } }
     const st = G.wst.owner; if (st && st.cur === t.id) st.cur = 0; finishTicket(t); }
   benchUI();
 }
@@ -6801,7 +6832,7 @@ finishTicket = function (t) {
     /* 遲啲先壞：假貨同拆機件易啲壞 */
     let pl = 0.035 + (t.fake ? 0.12 : 0) + (G.s.grade === 'C' ? 0.04 : G.s.grade === 'A' ? -0.015 : 0);
     if (!t.back && t.price > 0 && gr() < pl) (G.lateQ = G.lateQ || []).push({ day: G.day + 7 + Math.floor(gr() * 170), dev: t.dev, cust: t.cust, svc: t.svc, cat: t.cat, sub: t.sub, jobs: t.jobs, price: t.price, wEnd: t.wEnd, mins: t.mins, fake: t.fake });
-    if (t.fake && !t.redo && gr() < 0.45) t.redo = 1;
+    if (t.fake && !t.redo && gr() < 0.45) { t.redo = 1; t.rc = 'fake'; }
   }
   return r;
 };
@@ -7589,7 +7620,7 @@ const finishTicket0p = finishTicket;
 finishTicket = function (t) {
   const who = t && t.who, r = finishTicket0p.apply(this, arguments), p = who ? pplOf(who) : null;
   if (p && t.price > 0 && !t.back && !t.biz) {
-    if (!t.redo && gr() < (hasTr(p, 'sloppy') ? 0.05 : 0) + (p.role !== 'admin' && p.mood < 45 ? 0.03 : 0)) t.redo = 1;
+    if (!t.redo && gr() < (hasTr(p, 'sloppy') ? 0.05 : 0) + (p.role !== 'admin' && p.mood < 45 ? 0.03 : 0)) { t.redo = 1; t.rc = hasTr(p, 'sloppy') ? 'sloppy' : 'mood'; }
     if (t.redo && hasTr(p, 'careful') && gr() < 0.4) t.redo = 0;
   }
   return r;
@@ -7924,7 +7955,7 @@ ACT.corpBuy = () => {
    - 唔抄：AI（佢冇）、人手（佢做唔切就請人）、口碑、資料質素同客人同意率（靠 AI）、你自己入二手貨同套路等一次性收支。
    ===================================================================== */
 const oneOff0m = oneOff;
-const SHM = ['pm', 'grade', 'nffee', 'hrsF', 'hrsU', 'ownerH', 'stockCover', 'crowd', 'dispF', 'miniH', 'miniTo', 'lockF', 'loc', 'eq', 'tier', 'tierSince'];
+const SHM = ['pm', 'grade', 'nffee', 'hrsF', 'hrsU', 'ownerH', 'stockCover', 'crowd', 'dispF', 'miniH', 'miniTo', 'lockF', 'loc', 'eq', 'tier', 'tierSince', 'qcStd'];
 function shMirror() {
   if (typeof G === 'undefined' || !G || !G.s || !G.sh || G.sh.dead) return;
   const a = G.s, b = G.sh; SHM.forEach(k => { if (a[k] !== undefined) b[k] = a[k] && typeof a[k] === 'object' ? JSON.parse(JSON.stringify(a[k])) : a[k]; });
@@ -8052,6 +8083,130 @@ skuRow = function (k, cash) {
 };
 const invHTML0d = invHTML;
 invHTML = function () { return invHTML0d().replace('<th>入貨</th>', () => '<th>入貨／捨棄</th>'); };
+
+/* =====================================================================
+   v1.9.22 返修原因分析、AI「品質檢查」、交機前測試標準、到貨抽驗、返修單優先
+   用戶原話：「客人回來返修是什麽原因，有什麽ai/店鋪策略可以改善嗎」→「加吧」
+   - 每張返修單記低原因（t.rc）：漏試、手工、師傅粗心、士氣低、次貨、第二個問題冇講、測試太快、遲啲先壞。
+   - 引擎嗰層（每週保養返修）分零件同誤診兩部分，喺 p_engine.js 記 retPart、retDiag、qcAvoid。
+   - 交機前測試標準（G.s.qcStd，對照店都跟）：快／標準／嚴格。
+   - 「品質檢查」AI 崗位（p_depts.js qc，慳成本組）：減返修、交機前攔截、分析原因。
+   - 到貨抽驗（G.inspect）：到貨每件 2 分鐘（L3 治具 1 分鐘），抽到次貨即刻退。
+   - 返修單優先（G.redoFirst）：返修單排第一，即日搞掂口碑 +0.2。
+   全部比例係遊戲設定嘅估算。
+   ===================================================================== */
+const RCN = { test: '交機前漏試', hand: '落手做手工差', sloppy: '師傅粗心', mood: '師傅士氣低', fake: '用咗次貨', x2: '拆開見到嘅問題冇同客講', fast: '測試太快', late: '遲啲先壞（保養期內）', latepaid: '遲啲先壞（過咗保養）', other: '其他' };
+const RCCOL = { test: '#2a78d6', hand: '#7a5af0', sloppy: '#d06a2a', mood: '#c2410c', fake: '#c0392b', x2: '#0f9d8a', fast: '#b8860b', late: '#6b8e23', latepaid: '#8a9a5b', other: '#a05a7a' };
+function qcEnsure() { G.retLog = G.retLog || []; G.qcLog = G.qcLog || []; G.inspLog = G.inspLog || []; if (G.s && !G.s.qcStd) G.s.qcStd = 'std'; }
+function qcStdOf() { return QCSTD[G.s.qcStd] || QCSTD.std; }
+function qcCatchP() { return Math.min(0.85, qcStdOf().cat + lvx(G.s, 'qc', DEPT.qc.catch)); }
+function qcTrim() { const w = G.s.week - 26; ['retLog', 'qcLog', 'inspLog'].forEach(k => { G[k] = (G[k] || []).filter(x => x.w >= w); }); }
+
+/* 做完一張單：測試太快會多啲漏；覆檢有機會攔截；返修單優先即日做好加口碑；遲啲先壞嘅機會跟測試標準同 AI 減 */
+const finishTicket0q = finishTicket;
+finishTicket = function (t) {
+  const nL = (G.lateQ || []).length, r = finishTicket0q.apply(this, arguments); qcEnsure();
+  if (!t || t.biz || t.st !== 'ready') return r;
+  if (t.back) { if (G.redoFirst && G.day === t.day) { G.s.rep = clamp(G.s.rep + 0.2, 5, 98); glog('維修', '#' + t.id + ' 返修單即日優先搞掂，客人冇咁嬲。口碑 +0.2。'); } return r; }
+  if (!(t.price > 0)) return r;
+  if (!t.redo && G.s.qcStd === 'fast' && gr() < 0.03) { t.redo = 1; t.rc = 'fast'; }
+  if (t.redo && gr() < qcCatchP()) {
+    G.qcLog.push({ w: G.s.week, d: G.day, rc: t.rc || 'other', who: t.who || null });
+    glog('維修', '#' + t.id + ' 交機前覆檢發現「' + (RCN[t.rc] || '有問題') + '」，即場補做好先交機，冇變返修。'); t.redo = 0; t.qcFix = 1;
+  }
+  const L = G.lateQ || [], k = qcStdOf().ret * lvx(G.s, 'qc', DEPT.qc.ret);
+  if (L.length > nL && k < 1 && gr() < 1 - k) L.pop();
+  return r;
+};
+/* 記低每張返修單嘅原因 */
+const redoTicket0q = redoTicket;
+redoTicket = function (t) {
+  qcEnsure(); G.retLog.push({ w: G.s.week, d: G.day, rc: t.rc || 'other', who: t.who || null, dev: t.dev, svc: t.svc }); qcTrim();
+  return redoTicket0q.apply(this, arguments);
+};
+const rlBack0q = rlBack;
+rlBack = function (x, price, svc) {
+  qcEnsure(); G.retLog.push({ w: G.s.week, d: G.day, rc: x.fake ? 'fake' : price ? 'latepaid' : 'late', who: null, dev: x.dev, svc: x.svc, paid: price ? 1 : 0 }); qcTrim();
+  return rlBack0q.apply(this, arguments);
+};
+/* 返修單優先：排喺趕時間嘅客前面 */
+const tkPrio0q = tkPrio;
+tkPrio = function (t) { return G.redoFirst && t.back ? -0.5 : tkPrio0q(t); };
+/* 到貨抽驗：每件到貨花 2 分鐘（L3 治具 1 分鐘），次貨六成半抽得到，即刻退返供應商（全數退款） */
+const stockTick0q = stockTick;
+stockTick = function () {
+  const b0 = {}; Object.keys(G.stock).forEach(k => { b0[k] = G.stock[k].bad || 0; });
+  const ords = G.orders.slice(); stockTick0q(); if (!G.inspect) return;
+  let units = 0; ords.forEach(o => { if (G.orders.indexOf(o) < 0) units += o.qty; }); if (!units) return;
+  qcEnsure(); G.inspMin = (G.inspMin || 0) + units * (lvlOf(G.s, 'qc') >= 3 ? 1 : 2);
+  let caught = 0, ref = 0;
+  Object.keys(G.stock).forEach(k => { const s = G.stock[k], nb = (s.bad || 0) - (b0[k] || 0); for (let i = 0; i < nb; i++) if (gr() < 0.65 && s.q > 0) { s.q--; s.bad--; caught++; ref += skuBuyCost(k); } });
+  G.inspLog.push({ w: G.s.week, n: units, bad: caught });
+  if (caught) { oneOff(G.s, Math.round(ref), '入貨退款（到貨抽驗退次貨）'); glog('倉存', '到貨抽驗：' + units + ' 件入面搵到 ' + caught + ' 件次貨，即刻退返供應商（全數退款）。'); }
+};
+/* 抽驗工時下星期一計入行政工時（引擎 adm.insp） */
+const startWeek0q = startWeek;
+startWeek = function () { if (G && G.s) { G.s.inspH = (G.inspMin || 0) / 60; G.inspMin = 0; } return startWeek0q.apply(this, arguments); };
+
+/* ---------- 返修頁（生意 → 返修） ---------- */
+function qcWho(id) { return !id ? '（未知）' : id === 'owner' ? '你（老闆）' : id; }
+function qcStats(n) {
+  qcEnsure(); const w0 = G.s.week - n + 1, R = G.retLog.filter(x => x.w >= w0), C = G.qcLog.filter(x => x.w >= w0);
+  const by = {}; R.forEach(x => { by[x.rc] = (by[x.rc] || 0) + 1; });
+  const done = {}; G.tickets.filter(t => t.st === 'done' && !t.back && !t.biz && t.price > 0 && t.day >= G.day - n * 7 && t.who).forEach(t => { done[t.who] = (done[t.who] || 0) + 1; });
+  const who = {}; R.forEach(x => { if (x.who) who[x.who] = (who[x.who] || 0) + 1; });
+  const H = (G.s.hist || []).slice(-n), eng = { ret: 0, part: 0, diag: 0, av: 0, done: 0 };
+  H.forEach(h => { eng.ret += h.returns || 0; eng.part += h.retPart || 0; eng.diag += h.retDiag || 0; eng.av += h.qcAvoid || 0; eng.done += h.done || 0; });
+  return { R: R, C: C, by: by, done: done, who: who, eng: eng, n: n };
+}
+function qcTips(S) {
+  const T = [], by = S.by, tot = S.R.length || 1, d = DEPT, s = G.s;
+  if (S.eng.part > S.eng.diag && s.grade !== 'A') T.push(['零件等級', '保養返修大部分係零件質素引起（估計 ' + Math.round(S.eng.part) + ' 張 vs 誤診 ' + Math.round(S.eng.diag) + ' 張）。轉用原裝零件，返修率由 ' + (s.grade === 'C' ? '14%' : '8%') + ' 降到約 3.5%，但成本貴啲。', 'goto', 'biz:ops']);
+  if (S.eng.diag > 0.5 && lvlOf(s, 'diag') < 2) T.push(['診斷', '誤診引起嘅返修估計 ' + Math.round(S.eng.diag) + ' 張。升「診斷助手」L2，誤診由約 5% 降到約 3%（記住開人工審核）。', 'goto', 'diag']);
+  if ((by.fake || 0) > 0) T.push(['次貨', '有 ' + by.fake + ' 張返修係用咗次貨。' + ((G.sup || 'ssp') === 'online' ? '你而家用網上渠道（次貨率約 9%），可以轉深水埗或者原廠；' : '') + (G.inspect ? '到貨抽驗已經開咗。' : '開「到貨抽驗」可以喺入倉前退走大部分次貨。'), 'qcInsp', G.inspect ? '' : '1']);
+  if ((by.test || 0) + (by.fast || 0) > 0) T.push(['測試', '有 ' + ((by.test || 0) + (by.fast || 0)) + ' 張係交機前冇試到。' + (s.qcStd !== 'strict' ? '改用「嚴格」測試標準，' : '') + (lvlOf(s, 'qc') < 2 ? '或者升「品質檢查」L2，AI 對清單搵漏項。' : ''), 'qcStd', 'strict']);
+  if ((by.hand || 0) > 0) T.push(['手工', '有 ' + by.hand + ' 張係落手做低過 60 分。喺練習枱練多幾次（熟練度高做得快啲同穩啲），或者交畀熟手師傅做。', 'goto', 'tickets:practice']);
+  if ((by.sloppy || 0) + (by.mood || 0) > 0) T.push(['師傅', '有 ' + ((by.sloppy || 0) + (by.mood || 0)) + ' 張係師傅粗心或者士氣低。睇員工頁嘅特質同士氣，排班唔好太辛苦；「細心」特質嘅師傅會攔返四成。', 'goto', 'staff:team']);
+  if ((by.x2 || 0) > 0) T.push(['溝通', '有 ' + by.x2 + ' 張係拆開見到第二個問題冇同客講。落手做時揀「同客講」，就算客唔做都唔會算你返修。', '', '']);
+  if ((by.late || 0) + (by.latepaid || 0) > 0) T.push(['遲啲先壞', '有 ' + ((by.late || 0) + (by.latepaid || 0)) + ' 張係用咗一段時間先壞，多數同零件等級同次貨有關；嚴格測試同「品質檢查」AI 都減到少少。', '', '']);
+  if (!T.length) T.push(['未有明顯問題', S.R.length ? '返修原因分散，暫時冇一樣特別多。' : '呢段時間未有返修單。', '', '']);
+  return T;
+}
+function qcBars(by, tot) {
+  const K = Object.keys(RCN).filter(k => by[k]); if (!K.length) return '<p class="empty">呢段時間未有返修單。</p>';
+  const mx = Math.max(...K.map(k => by[k]));
+  return '<div class="qcbars">' + K.sort((a, b) => by[b] - by[a]).map(k => '<div class="qcb"><span>' + RCN[k] + '</span><i><b style="width:' + (by[k] / mx * 100).toFixed(1) + '%;background:' + RCCOL[k] + '"></b></i><em class="num">' + by[k] + ' 張 · ' + Math.round(by[k] / tot * 100) + '%</em></div>').join('') + '</div>';
+}
+function qcHTML() {
+  qcEnsure(); const S = qcStats(G.qcN || 8), s = G.s, L = lvlOf(s, 'qc'), tot = S.R.length, ai = L >= 2;
+  const doneN = Object.values(S.done).reduce((a, b) => a + b, 0), engRate = S.eng.done ? S.eng.ret / S.eng.done : 0;
+  let h = '<div class="prow"><span>時段</span><span class="seg">' + [[4, '近 4 週'], [8, '近 8 週'], [26, '近半年']].map(x => '<button data-act="qcN" data-v="' + x[0] + '" aria-pressed="' + ((G.qcN || 8) === x[0]) + '">' + x[1] + '</button>').join('') + '</span></div>';
+  h += '<div class="kcs">' + kcard('返修單', tot + ' 張', '遊戲入面真係返嚟嘅', tot ? 'bad' : '') + kcard('交機前攔截', S.C.length + ' 張', '覆檢發現即場補做', S.C.length ? 'good' : '') +
+    kcard('估計保養返修', Math.round(S.eng.ret) + ' 張', '引擎每週計 · 約 ' + (engRate * 100).toFixed(1) + '%') + kcard('品質檢查慳咗', Math.round(S.eng.av) + ' 張', L ? '「品質檢查」L' + L : '未用「品質檢查」') + '</div>';
+  h += '<h3>返修原因</h3><p class="hint">工單入面每張返修單嘅原因。' + (tot ? '' : '') + '</p>' + qcBars(S.by, tot || 1);
+  h += '<h4>引擎估計嘅保養返修</h4><div class="qcbars">' + [['零件質素（' + ({ A: '原裝', B: '副廠', C: '拆機件' }[s.grade] || '副廠') + '）', S.eng.part, '#d06a2a'], ['誤診', S.eng.diag, '#2a78d6']].map(x => '<div class="qcb"><span>' + x[0] + '</span><i><b style="width:' + (S.eng.ret ? x[1] / S.eng.ret * 100 : 0).toFixed(1) + '%;background:' + x[2] + '"></b></i><em class="num">' + x[1].toFixed(1) + ' 張</em></div>').join('') + '</div><p class="hint">每週按完成單數乘返修率計，影響「保養返修」開支同客人體驗分；係估算，唔係逐張單。</p>';
+  const W = Object.keys(S.done).concat(Object.keys(S.who)).filter((v, i, a) => a.indexOf(v) === i);
+  if (W.length) h += '<h4>邊個做嘅</h4><table class="tbl qct"><tr><th>師傅</th><th>做完</th><th>返修</th><th>返修率</th></tr>' + W.map(id => { const d = S.done[id] || 0, r = S.who[id] || 0; return '<tr><td>' + qcWho(id) + '</td><td class="num">' + d + '</td><td class="num">' + r + '</td><td class="num">' + (d ? (r / d * 100).toFixed(1) + '%' : '—') + '</td></tr>'; }).join('') + '</table><p class="hint">只計遊戲入面派咗畀人嘅單；遲啲先壞嘅返修唔計人。</p>';
+  h += '<h3>' + (ai ? 'AI 返修分析（品質檢查 L' + L + '）' : '建議') + '</h3>' + (ai ? '' : '<p class="hint">升「品質檢查」L2，AI 會每週自動做呢個分析同提醒你；而家係按數字列出。</p>') + '<div class="qctips">' + qcTips(S).map(t => '<div class="qctip"><b>' + t[0] + '</b><span>' + t[1] + '</span>' + (t[2] ? '<button class="mini" data-act="' + t[2] + '" data-v="' + t[3] + '">' + (t[2] === 'goto' ? '去睇' : t[2] === 'qcStd' ? '改用嚴格' : '開抽驗') + '</button>' : '') + '</div>').join('') + '</div>';
+  const SD = [['fast', '快', '每張單慳約 2 分鐘；保養返修多兩成半，另外約 3% 單會漏試'], ['std', '標準', '跟清單試；交機前攔到一成'], ['strict', '嚴格', '每張單多約 5 分鐘；保養返修少兩成，交機前攔到三成半']];
+  h += '<h3>店舖策略</h3><div class="qcpol"><div><b>交機前測試標準</b><span class="seg">' + SD.map(x => '<button data-act="qcStd" data-v="' + x[0] + '" aria-pressed="' + (s.qcStd === x[0]) + '">' + x[1] + '</button>').join('') + '</span><small>' + SD.find(x => x[0] === s.qcStd)[2] + '。隔籬對照店都跟呢個設定。</small></div>' +
+    '<div><b>到貨抽驗</b><span class="seg"><button data-act="qcInsp" data-v="1" aria-pressed="' + !!G.inspect + '">開</button><button data-act="qcInsp" data-v="0" aria-pressed="' + !G.inspect + '">關</button></span><small>每件到貨花 ' + (L >= 3 ? 1 : 2) + ' 分鐘行政工時，次貨六成半入倉前抽到，即刻退返供應商。' + (G.inspLog.length ? ' 近期抽咗 ' + G.inspLog.filter(x => x.w >= G.s.week - 3).reduce((a, x) => a + x.n, 0) + ' 件，退咗 ' + G.inspLog.filter(x => x.w >= G.s.week - 3).reduce((a, x) => a + x.bad, 0) + ' 件。' : '') + '</small></div>' +
+    '<div><b>返修單優先</b><span class="seg"><button data-act="qcFirst" data-v="1" aria-pressed="' + !!G.redoFirst + '">開</button><button data-act="qcFirst" data-v="0" aria-pressed="' + !G.redoFirst + '">關</button></span><small>返修客排第一，即日搞掂口碑 +0.2（原本返修扣 0.5）；其他客會等耐少少。</small></div></div>';
+  const wk = G.wk || {}, mx = { h: 1, t: Math.max(1, wk.needH0 || 0), m: Math.max(1, (wk.cut || {}).qc || 1) };
+  h += '<h3>AI 崗位：品質檢查同返修分析</h3><div class="aicards">' + aiCard(DEPT.qc, wk, mx) + '</div>';
+  return h;
+}
+ACT.qcN = v => { G.qcN = +v; delete UIC.panel; renderGameUI(); };
+ACT.qcStd = v => { if (!QCSTD[v]) return; G.s.qcStd = v; toast('交機前測試標準改做「' + QCSTD[v].n + '」，下星期起計返修率。'); delete UIC.panel; renderGameUI(); };
+ACT.qcInsp = v => { G.inspect = v === '1'; toast(G.inspect ? '開咗到貨抽驗。' : '關咗到貨抽驗。'); delete UIC.panel; renderGameUI(); };
+ACT.qcFirst = v => { G.redoFirst = v === '1'; toast(G.redoFirst ? '返修單會排第一。' : '返修單照普通次序。'); delete UIC.panel; renderGameUI(); };
+const PDEF_BIZ0q = PDEF.biz.subs;
+PDEF.biz.subs = () => { const L = PDEF_BIZ0q(); qcEnsure(); const n = G.retLog.filter(x => x.w >= G.s.week - 3).length; L.splice(Math.max(1, L.findIndex(x => x[0] === 'alloc')), 0, ['ret', '返修', n || '']); return L; };
+const PBODY_BIZ0q = PBODY.biz;
+PBODY.biz = function () { return PANEL.sub === 'ret' ? qcHTML() : PBODY_BIZ0q.apply(this, arguments); };
+/* 經營策略頁加一行指去返修頁 */
+const stratHTML0q = stratHTML;
+stratHTML = function () { return stratHTML0q() + '<h3>返修</h3><p class="hint">交機前測試標準（而家「' + qcStdOf().n + '」）、到貨抽驗、返修單優先，喺「返修」頁設定。</p><button class="pill" data-act="goto" data-v="biz:ret">去返修頁</button>'; };
 
 /* =====================================================================
    v1.9.18 語言：粵語書面語（原文）／繁體中文（書面語）／English（p_prof.js 之後載入）

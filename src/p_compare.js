@@ -6,7 +6,7 @@
    - 唔抄：AI（佢冇）、人手（佢做唔切就請人）、口碑、資料質素同客人同意率（靠 AI）、你自己入二手貨同套路等一次性收支。
    ===================================================================== */
 const oneOff0m = oneOff;
-const SHM = ['pm', 'grade', 'nffee', 'hrsF', 'hrsU', 'ownerH', 'stockCover', 'crowd', 'dispF', 'miniH', 'miniTo', 'lockF', 'loc', 'eq', 'tier', 'tierSince'];
+const SHM = ['pm', 'grade', 'nffee', 'hrsF', 'hrsU', 'ownerH', 'stockCover', 'crowd', 'dispF', 'miniH', 'miniTo', 'lockF', 'loc', 'eq', 'tier', 'tierSince', 'qcStd'];
 function shMirror() {
   if (typeof G === 'undefined' || !G || !G.s || !G.sh || G.sh.dead) return;
   const a = G.s, b = G.sh; SHM.forEach(k => { if (a[k] !== undefined) b[k] = a[k] && typeof a[k] === 'object' ? JSON.parse(JSON.stringify(a[k])) : a[k]; });

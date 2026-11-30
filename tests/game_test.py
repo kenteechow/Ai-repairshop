@@ -9,7 +9,7 @@ out = os.path.join(root, 'shots'); os.makedirs(out, exist_ok=True)
 SHOTS = len(sys.argv) > 1
 errs = []
 def shot(pg, name):
-    if SHOTS: pg.screenshot(path=os.path.join(out, 'v1921_' + name + '.png'))
+    if SHOTS: pg.screenshot(path=os.path.join(out, 'v1922_' + name + '.png'))
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
     pg = b.new_page(viewport={'width': 1440, 'height': 900}, color_scheme='dark')
@@ -265,7 +265,7 @@ with sync_playwright() as p:
       gr=()=>0; const rt={id:9992,cat:'lapBasic',dev:'烈焰 Blaze 5',cust:'x'}; G.regs={}; regPick(rt); gr=gr0; o.reg=[!!rt.reg, G.regs[rt.reg].act===9992, REGS.find(x=>x.id===rt.reg).cat==='lapBasic']; rt.scam='big'; regDone(rt); o.regGone=[G.regs[rt.reg].gone===1, G.regs[rt.reg].trust===-2]; o.regUI=/信任/.test(regsHTML());
       G.best={}; const r1=recordRun('lram',96,5,false,false,0); o.rec=[G.best.lram.st===3, /新紀錄/.test(r1)]; const r2=recordRun('lram',70,30,false,true,2); o.rec2=G.best.lram.sc===96&&/個人最佳/.test(r2);
       const ch=dailyChal(); G.chalDone=-1; const P=PROCS[ch.pid]; const rr=recordRun(ch.pid,90,P.std*0.5,false,false,0); o.chal=[G.chalDone===G.day, /完成今日挑戰/.test(rr), /今日挑戰/.test(chalHTML())];
-      G=JSON.parse(SAVE); o.key=/\|\d{16}\|/.test(shopKey()); return o; }""")
+      G=JSON.parse(SAVE); o.key=/\|\d{17}\|/.test(shopKey()); return o; }""")
     print('v10', r)
     ok = all(r['learn']) and all(r['train']) and r['bills'] >= 3 and all(r['bill']) and r['pops'] and all(r['seg']) and all(r['quote']) and all(r['retrain']) and all(r['cut']) and all(r['fire']) and all(r['year']) and r['goals'] and all(r['goal']) and r['events'][0] == r['events'][1] and all(r['eff']) and all(r['reg']) and all(r['regGone']) and r['regUI'] and all(r['rec']) and r['rec2'] and all(r['chal']) and r['key']
     if not ok: errs.append('v1.0 ' + json.dumps(r, ensure_ascii=False))
@@ -274,7 +274,7 @@ with sync_playwright() as p:
       const base=simulate({sc:'community',seed:4,weeks:30,noShadow:true}), soc=simulate({sc:'community',seed:4,weeks:30,noShadow:true,ai:{social:2},review:true});
       const hb=base.s.hist.slice(-8), hs=soc.s.hist.slice(-8), avg=(H,f)=>H.reduce((a,h)=>a+f(h),0)/H.length;
       o.more=avg(hs,h=>h.inq)>avg(hb,h=>h.inq); o.gp=avg(hs,h=>h.socGP)>0; o.hrs=[hs[7].adm.social<hs[7].adm0.social, hb[7].adm.social===0];
-      o.dept=!!DEPT.social && DEPTS.length===16 && DEPT.social.levels.every(l=>l.tools.length && l.guard);
+      o.dept=!!DEPT.social && DEPTS.length===17 && DEPT.social.levels.every(l=>l.tools.length && l.guard);
       const old=JSON.parse(JSON.stringify(G)); delete old.s.ai.social; localStorage.setItem(SAVE_KEY, JSON.stringify(old)); o.mig=loadGame() && !!G.s.ai.social && G.s.ai.social.lvl===0;
       openPanel('ai','all'); o.ui=/社交媒體/.test(document.getElementById('panel').innerHTML); openPanel('ai','social'); o.ui2=/Meta 廣告管理員/.test(document.getElementById('panel').innerHTML); PANEL=null; renderGameUI();
       G.s.ai.social={lvl:3,prev:3,since:-99,p:null}; buildShop(); let tor=0; W3.shop.traverse(m=>{ if(m.geometry===GEOs('tor')) tor++; }); o.shop3d=tor>=1;
@@ -483,7 +483,7 @@ with sync_playwright() as p:
       G.saleTab='shelf'; G.shelfF='list'; openPanel('stock','sale'); o.sale=!!document.querySelector('[data-act=saleTab]') && !!document.querySelector('[data-act=shelfF]') && !/入二手貨（/.test(H());
       G.saleTab='buy'; renderPanel(); o.buy=/入二手貨/.test(H()) && !/自動入貨/.test(H().replace(/data-act="saleTab"[^>]*>[^<]*/g,''));
       o.money=PDEF.money.subs().map(x=>x[0]).join()==='week,month,cash,purse,ai,year';
-      o.biz=PDEF.biz.subs().map(x=>x[0]).join()==='map,repair,used,b2b,remote,retail,alloc,ops,rival';
+      o.biz=PDEF.biz.subs().map(x=>x[0]).join()==='map,repair,used,b2b,remote,retail,ret,alloc,ops,rival';
       openPanel('biz','ops'); o.ops=document.querySelectorAll('.hagr').length===4; openPanel('biz','rival'); o.rival=/連鎖對手/.test(H()) && /隔籬舖/.test(H());
       advance(7); const h=G.s.hist[G.s.hist.length-1], R=bizAlloc(h), L=Object.values(R.s), C=h.cost;
       const rb=h.revBy||{}; o.revSum=Math.abs(L.reduce((a,x)=>a+x.rev,0)-((rb.repair||0)+(rb.check||0)+(rb.resale||0)+(rb.b2b||0)+(rb.remote||0)+(rb.retail||0)))<1;
@@ -988,6 +988,40 @@ with sync_playwright() as p:
       modal(''); PANEL=null; delete UIC.panel; renderGameUI(); return o; }""")
     print('v1921', r)
     if not all(r.values()): errs.append('v1.9.21 ' + json.dumps(r, ensure_ascii=False))
+    # v1.9.22：返修原因、品質檢查 AI、測試標準、到貨抽驗、返修單優先
+    r = pg.evaluate("""() => { const o={}; NOPOP=true; const g0=gr;
+      o.dept=!!DEPT.qc && DEPT.qc.kind==='cut' && DEPT.qc.levels.length===3 && DEPT.qc.levels.every(l=>l.tools.length && l.guard) && !!G.s.ai.qc && !!G.sh.ai.qc;
+      const step=(f)=>{ const a=JSON.parse(JSON.stringify(G.s)); a.lastDone=60; f(a); shopStep(a,{d:1,r:RNG(7)}); return a.hist[a.hist.length-1]; };
+      const h0=step(a=>{a.ai.qc={lvl:0,prev:0,since:-99,p:null}; a.qcStd='std';}), h2=step(a=>{a.ai.qc={lvl:2,prev:2,since:-99,p:null}; a.qcStd='std';});
+      const hs=step(a=>{a.ai.qc={lvl:0,prev:0,since:-99,p:null}; a.qcStd='strict';}), hf=step(a=>{a.ai.qc={lvl:0,prev:0,since:-99,p:null}; a.qcStd='fast';});
+      o.engAI=h2.retRate<h0.retRate*0.9 && h2.cut.qc>0 && h0.cut.qc===0 && h2.qcAvoid>0;
+      o.engStd=hs.retRate<h0.retRate && hf.retRate>h0.retRate && Math.abs(h0.retPart+h0.retDiag-h0.returns)<1e-6;
+      /* 返修原因記錄 */
+      G.retLog=[]; const t=Object.assign({}, G.tickets.find(x=>x.price>0&&!x.biz)||G.tickets[0], {rc:'fake', who:'owner'}); const n0=G.tickets.length;
+      redoTicket(t); o.log=G.retLog.length===1 && G.retLog[0].rc==='fake' && G.tickets.length===n0+1;
+      rlBack({dev:'x',cust:'y',svc:'z',cat:'phone',jobs:[],mins:30,fake:0},0,'保養返修'); o.late=G.retLog[1].rc==='late';
+      /* 交機前攔截：嚴格 + L3 攔到 85% */
+      G.s.qcStd='strict'; G.s.ai.qc={lvl:3,prev:3,since:-99,p:null}; o.p=Math.abs(qcCatchP()-0.85)<1e-9;
+      gr=()=>0.01; const u=Object.assign({}, t, {id:G.tid++, st:'work', redo:1, rc:'test', back:0, biz:0, price:500, scam:'no', hag:0, rushDone:1}); G.tickets.push(u); G.qcLog=[];
+      finishTicket(u); o.caught=u.redo===0 && G.qcLog.length===1 && G.qcLog[0].rc==='test';
+      G.s.qcStd='fast'; G.s.ai.qc={lvl:0,prev:0,since:-99,p:null}; const u2=Object.assign({}, u, {id:G.tid++, st:'work', redo:0, rc:null}); G.tickets.push(u2); finishTicket(u2); o.fast=u2.redo===1 && u2.rc==='fast';
+      gr=g0; u.st='done'; u2.st='done'; u2.redo=0;
+      /* 返修單優先 */
+      G.redoFirst=true; o.prio=tkPrio({back:1})===-0.5 && tkPrio({ct:'rush'})===0; G.redoFirst=false; o.prio2=tkPrio({back:1})===2;
+      /* 到貨抽驗 */
+      G.inspect=true; G.sup='online'; G.s.cash=300000; G.inspMin=0; const S=G.stock.ipbatt, q0=S.q, b0=S.bad||0, c0=G.s.oneoff; orderStock('ipbatt',5); G.orders.forEach(x=>{ if(x.id==='ipbatt'&&!x.tid) x.day=G.day; });
+      gr=()=>0.001; const t0=G.t; G.t=Math.max(G.t,OPEN+30); stockTick(); G.t=t0; gr=g0;
+      const L=G.inspLog.slice(-1)[0]; o.insp=G.inspMin===L.n*2 && S.q===q0 && (S.bad||0)===b0 && L.bad===5 && G.s.log.some(x=>/到貨抽驗/.test(x.t)&&x.amt>0);
+      G.inspect=false; G.sup='ssp';
+      /* 介面同對照店 */
+      G.s.ai.qc={lvl:2,prev:2,since:-99,p:null}; G.retLog.push({w:G.s.week,d:G.day,rc:'test',who:'owner'});
+      openPanel('biz','ret'); const P=document.getElementById('panel'), html=P.innerHTML;
+      o.ui=/返修原因/.test(html) && /交機前測試標準/.test(html) && /AI 返修分析/.test(html) && P.querySelectorAll('.qcb').length>=2 && !!P.querySelector('.aicard,.aic,[data-act=deploy]') && /返修/.test(document.querySelector('.psubs, .subs, #panel').innerText);
+      P.querySelector('[data-act=qcStd][data-v=strict]').click(); o.set=G.s.qcStd==='strict'; shMirror(); o.mirror=G.sh.qcStd==='strict';
+      o.strat=/去返修頁/.test(stratHTML());
+      G.s.qcStd='std'; G.s.ai.qc={lvl:0,prev:0,since:-99,p:null}; PANEL=null; delete UIC.panel; renderGameUI(); return o; }""")
+    print('v1922', r)
+    if not all(r.values()): errs.append('v1.9.22 ' + json.dumps(r, ensure_ascii=False))
     # v1.5 示範模式真係行到
     r = pg.evaluate("""() => { const sv=JSON.stringify(G); showStart('street'); const w0=G.s.week; for(let i=0;i<6;i++){ G.showHold=0; showTick(); } const o={on:document.getElementById('showcap').className==='on', w:G.s.week-w0>=5, cap:/第 2 週|第 4 週|第 6 週/.test(document.getElementById('showcap').innerHTML), ai:G.s.ai.reply.lvl>=1||!!G.s.ai.reply.p}; showStop(); o.stop=!G.show && !SHOWT; G=JSON.parse(sv); MODE='game'; document.body.className='m-game'; renderGameUI(); return o; }""")
     print('show', r)

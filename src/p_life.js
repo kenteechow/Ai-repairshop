@@ -31,7 +31,7 @@ function aiBill() {
 }
 /* v1.4 多賺同慳成本嘅行：只列已部署嘅崗位 */
 const EARNN = { social: n => '社交媒體帶嚟約 ' + n.socInq.toFixed(1) + ' 個新查詢（毛利）', resale: n => '二手回收轉售 ' + (n.resN || 0).toFixed(1) + ' 部（毛利）', b2b: n => '企業保養合約 ' + (n.b2bN || 0) + ' 份（月費攤落呢週）', retail: () => '配件推介多賣咗（毛利）', remote: n => '遙距支援 ' + (n.remN || 0).toFixed(1) + ' 單', promo: n => n.slow ? '淡市優惠拉客（扣埋優惠）' : n.busy ? '旺市加急費' : '推廣同定價（呢週冇觸發）' };
-const CUTN = { rma: () => '壞件退貨追返嘅錢', hours: () => '慳咗嘅電費' };
+const CUTN = { qc: () => '少咗保養返修（零件同返工工時估值）', rma: () => '壞件退貨追返嘅錢', hours: () => '慳咗嘅電費' };
 function billEarn(b, r, m) {
   const E = b.earn || {}, C = b.cut || {}, h = Object.assign({ socInq: b.socInq || 0 }, b.h || {});
   const ek = Object.keys(E).filter(k => lvlOf(G.s, k) && EARNN[k]), ck = Object.keys(C).filter(k => lvlOf(G.s, k) && CUTN[k]);

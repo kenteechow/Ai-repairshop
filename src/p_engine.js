@@ -1,6 +1,8 @@
 /* p_engine: 店層引擎。shopStep(s, nz) 每次推一週；simulate(cfg) 跑一段時間連對照店。
    冇用任何 DOM，可以喺 node 直接跑。 */
 
+/* v1.9.22 交機前測試標準（經營策略）：返修率倍數、每張單多幾分鐘、交機前攔到嘅機會 */
+const QCSTD = { fast: { n: '快', ret: 1.25, min: -2, cat: 0 }, std: { n: '標準', ret: 1, min: 0, cat: 0.1 }, strict: { n: '嚴格', ret: 0.8, min: 5, cat: 0.35 } };
 const MOD0 = { demand: 1, price: 1, cogs: 1, rent: 1, wage: 1, aifee: 1, noshow: 1, ret: 1 };
 
 function newShop(scId, cfg) {
@@ -163,7 +165,7 @@ function shopStep(s, nz) {
     if ((s.b2bN || 0) < BB.cap[lBB] && nz.r() < BB.win[lBB] * aiRamp(s, 'b2b') * clamp(s.rep / 80, 0.4, 1.2)) { s.b2bN = (s.b2bN || 0) + 1; s.log.push({ w: w, t: '簽咗一份企業／學校保養合約，而家有 ' + s.b2bN + ' 份' }); }
   } else s.b2bN = 0;
   const bbN = s.b2bN || 0, remN = lRM ? inq * lvx(s, 'remote', RM.rate) : 0;
-  const lC = lvlOf(s, 'coach'), lRA = lvlOf(s, 'rma'), lPR = lvlOf(s, 'promo'), lHR = lvlOf(s, 'hours');
+  const lQC = lvlOf(s, 'qc'), lC = lvlOf(s, 'coach'), lRA = lvlOf(s, 'rma'), lPR = lvlOf(s, 'promo'), lHR = lvlOf(s, 'hours');
 
   /* 6 行政工時（AI 之後） */
   const careH = jobN * lv(s, 'care', DEPT.care.hrs);
@@ -177,10 +179,11 @@ function shopStep(s, nz) {
     social: s.ai.social ? lv(s, 'social', DEPT.social.hrs) * learnTax(s, 'social') : 0,
     resale: resN * (lRS ? lv(s, 'resale', RS.listH) : 0), b2b: bbN * (lBB ? lv(s, 'b2b', BB.admH) : 0), remote: remN * (lRM ? lv(s, 'remote', RM.admH) : 0),
     rma: lRA ? lv(s, 'rma', DEPT.rma.hrs) : 0, coach: lC ? lv(s, 'coach', DEPT.coach.hrs) : 0, promo: lPR ? lv(s, 'promo', DEPT.promo.hrs) : 0, hours: lHR ? lv(s, 'hours', DEPT.hours.hrs) : 0,
+    qc: lQC ? lv(s, 'qc', DEPT.qc.hrs) : 0, insp: s.inspH || 0,   /* v1.9.22 品質檢查、到貨抽驗 */
     mini: s.miniTo === 'adm' ? s.miniH || 0 : 0   /* v1.7.6 去迷你倉攞貨（派畀前台）*/
   };
   const adm0 = { reply: inq * 0.10, intake: arrive * 0.13, parts: 2 + jobN * 0.07, sched: 1 + jobN * 0.05, care: jobN * DEPT.care.hrs[0], books: 3 + jobN * 0.025, social: s.ai.social ? DEPT.social.hrs0[s.ai.social.lvl] : 0,
-    resale: resN * (lRS ? RS.listH[1] : 0), b2b: bbN * BB.admH[1], remote: remN * RM.admH[1], rma: DEPT.rma.hrs0[lRA], coach: DEPT.coach.hrs0[lC], promo: DEPT.promo.hrs0[lPR], hours: DEPT.hours.hrs0[lHR], mini: s.miniTo === 'adm' ? s.miniH || 0 : 0 };
+    resale: resN * (lRS ? RS.listH[1] : 0), b2b: bbN * BB.admH[1], remote: remN * RM.admH[1], rma: DEPT.rma.hrs0[lRA], coach: DEPT.coach.hrs0[lC], promo: DEPT.promo.hrs0[lPR], hours: DEPT.hours.hrs0[lHR], qc: DEPT.qc.hrs0[lQC], insp: s.inspH || 0, mini: s.miniTo === 'adm' ? s.miniH || 0 : 0 };
   const admLoad = Object.keys(adm).reduce((a, k) => a + adm[k], 0);
   const admLoad0 = Object.keys(adm0).reduce((a, k) => a + adm0[k], 0);
 
@@ -236,9 +239,11 @@ function shopStep(s, nz) {
 
   /* 10 保養期返修：上週做完嘅單，部分返轉頭 */
   const misdiag = lerp(0.05, lv(s, 'diag', [0.05, 0.042, 0.03, 0.022]), 0.4 + 0.6 * dq) + (s.review ? 0 : 0.012 * s.ai.diag.lvl);
-  const retRate = (gradeRet + misdiag) * M.ret;
+  const qcS = QCSTD[s.qcStd] || QCSTD.std, qcF = lvx(s, 'qc', DEPT.qc.ret), retK = M.ret * qcS.ret * qcF;
+  const retRate = (gradeRet + misdiag) * retK;
   const returns = s.lastDone * retRate;
-  s.carryH += returns * 0.6;
+  const retPart = s.lastDone * gradeRet * retK, retDiag = s.lastDone * misdiag * retK, qcAvoid = s.lastDone * (gradeRet + misdiag) * M.ret * qcS.ret * (1 - qcF);
+  s.carryH = Math.max(0, s.carryH + returns * 0.6 + done * (qcS.min + lvx(s, 'qc', DEPT.qc.min)) / 60);   /* v1.9.22 測試時間計入下星期師傅工時 */
   const retCost = returns * 110 * gradeCost;
   s.lastDone = done;
 
@@ -278,7 +283,7 @@ function shopStep(s, nz) {
   const socInq = fresh0 * socB, socGP = inq > 0 ? (socInq / inq) * (rev - cogs) : 0;
   earn.social = socGP;
   const prInq = fresh0 * (1 + socB) * promoB; earn.promo = (inq > 0 ? (prInq / inq) * (rev - cogs) : 0) + (priceM - 1) * (rev - checkRev - retailRev - resRev - bbRev - remRev);
-  const cut = { rma: -cost.rma, hours: sc.util / WPM * (s.hrsU || 1) * (1 - lvx(s, 'hours', DEPT.hours.util)) };
+  const cut = { qc: qcAvoid * (110 * gradeCost + 0.6 * 120), rma: -cost.rma, hours: sc.util / WPM * (s.hrsU || 1) * (1 - lvx(s, 'hours', DEPT.hours.util)) };
   s.lastUtil = util;
   s.ytd += profit;
 
@@ -310,7 +315,7 @@ function shopStep(s, nz) {
 
   s.hist.push({
     w: w, cash: s.cash, rev: rev, profit: profit, oneoff: oo, cost: cost, costSum: costSum,
-    inq: inq, booked: booked, arrive: arrive, accepted: accepted, done: done, turned: turned, lost: lost, returns: returns,
+    inq: inq, booked: booked, arrive: arrive, accepted: accepted, done: done, turned: turned, lost: lost, returns: returns, retPart: retPart, retDiag: retDiag, qcAvoid: qcAvoid,
     wait: wait, turn: turn, exp: exp, rep: s.rep, util: util, f: f, errs: errs, follow: follow, retRate: retRate,
     admLoad: admLoad, admLoad0: admLoad0, adm: adm, adm0: adm0, admCap: admCap, techCap: techCap, needH: needH, needH0: needH0,
     staffN: s.staff.length, base: s.base, dataQ: s.dataQ, cat: cat, socInq: socInq, socGP: socGP, earn: earn, cut: cut, resN: resDone, b2bN: s.b2bN || 0, remN: remN * f, slow: slow, busy: busy,

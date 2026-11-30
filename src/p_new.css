@@ -527,3 +527,16 @@ body.m-sandbox #hud-bulk, body.m-title #hud-bulk, body.benching #hud-bulk { disp
 .dropr small { display: block; color: var(--ink2, #666); font-size: 12px; margin-top: 2px; }
 .dropb { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
 .dropb .warnb { color: var(--neg, #c0392b); }
+/* v1.9.22 返修頁 */
+.qcbars { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
+.qcb { display: grid; grid-template-columns: 190px 1fr 110px; align-items: center; gap: 10px; font-size: 13px; }
+.qcb i { height: 12px; background: color-mix(in srgb, var(--ink, #222) 7%, transparent); border-radius: 6px; overflow: hidden; display: block; }
+.qcb i b { display: block; height: 100%; border-radius: 6px; }
+.qcb em { font-style: normal; text-align: right; color: var(--ink2, #555); }
+.qctips { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
+.qctip { display: grid; grid-template-columns: 76px 1fr auto; gap: 10px; align-items: center; padding: 8px 10px; border-left: 3px solid #2a78d6; background: color-mix(in srgb, #2a78d6 6%, transparent); border-radius: 6px; font-size: 13px; }
+.qcpol { display: flex; flex-direction: column; gap: 10px; margin: 8px 0; }
+.qcpol > div { display: grid; grid-template-columns: 130px auto 1fr; gap: 10px; align-items: center; }
+.qcpol small { color: var(--ink2, #666); font-size: 12px; }
+.kc.good b { color: #1e8e4e; }
+@media (max-width: 760px) { .qcb { grid-template-columns: 1fr; } .qcpol > div { grid-template-columns: 1fr; } .qctip { grid-template-columns: 1fr; } }

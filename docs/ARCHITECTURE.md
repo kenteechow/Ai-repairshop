@@ -110,3 +110,4 @@ AI 相關：`deployAI` 扣建置費同排期；到期升級，`aiRamp` 頭四週
 - v1.9.18：新檔 `p_prof.js`、`p_lang.js`（`p_compare.js` 之後）。`p_lang.js` 用 MutationObserver 喺 DOM 層轉文字，原文喺節點 `__o`、屬性喺 `__oa`；原始碼照寫粵語。
 - v1.9.20：音量拉條唔用 `data-act`（拉嘅時候唔可以重砌彈窗），`p_sound.js` 喺 `document` 聽 `input`（即時改 `sndPref()`）同 `change`（`sndSave`、試聽）。
 - v1.9.21：新檔 `p_discard.js`（`p_prof.js` 之後）。最外層包 `orderStock`（記 `o.pc` 每件落單價、`o.at`）同 `stockTick`（到貨寫入 `G.recv`，留 30 日），再包 `skuRow`（加「捨棄」掣）同 `invHTML`（表頭）。
+- v1.9.22：新檔 `p_quality.js`（`p_discard.js` 之後）。返修單原因記喺 `t.rc`（設 `t.redo` 嗰幾處一齊設），`redoTicket`／`rlBack` 包層寫入 `G.retLog`；`finishTicket` 包層做交機前攔截（`G.qcLog`）；引擎 `QCSTD`、`DEPT.qc` 改返修率同測試工時（`s.carryH`），`cut.qc` 入 AI 帳單。

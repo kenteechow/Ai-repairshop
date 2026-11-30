@@ -22,7 +22,7 @@ const X2 = { phoneBasic: { job: 'water', n: '主板上面有入水痕跡同輕�
 function x2Decide(how) {
   const t = B.ticket, x = t && t.x2; if (!x || x.st !== 'ask') return;
   if (how === 'yes' && Math.random() < 0.65) { x.st = 'yes'; t.price += x.add; oneOff(G.s, x.add, '加做：#' + t.id + ' ' + JOBN[x.job]); B.next = PROCS[x.job].name; B.x2msg = '客人同意加做，加收 ' + fmt$(x.add) + '。撳「繼續下一段」。'; glog('維修', '#' + t.id + ' ' + t.dev + '：拆開發現第二個問題，客人同意加做' + JOBN[x.job] + '。', 0); }
-  else { if (how === 'yes') { x.st = 'declined'; B.x2msg = '同客講咗，客人話暫時唔做。你已經交代清楚，之後出事唔關你事。'; G.s.rep = clamp(G.s.rep + 0.1, 5, 98); } else { x.st = 'skip'; B.x2msg = '冇同客講，照原本張單交機。'; if (Math.random() < 0.3) t.redo = 1; }
+  else { if (how === 'yes') { x.st = 'declined'; B.x2msg = '同客講咗，客人話暫時唔做。你已經交代清楚，之後出事唔關你事。'; G.s.rep = clamp(G.s.rep + 0.1, 5, 98); } else { x.st = 'skip'; B.x2msg = '冇同客講，照原本張單交機。'; if (Math.random() < 0.3) { t.redo = 1; t.rc = 'x2'; } }
     const st = G.wst.owner; if (st && st.cur === t.id) st.cur = 0; finishTicket(t); }
   benchUI();
 }

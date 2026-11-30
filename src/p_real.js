@@ -69,7 +69,7 @@ finishTicket = function (t) {
     /* 遲啲先壞：假貨同拆機件易啲壞 */
     let pl = 0.035 + (t.fake ? 0.12 : 0) + (G.s.grade === 'C' ? 0.04 : G.s.grade === 'A' ? -0.015 : 0);
     if (!t.back && t.price > 0 && gr() < pl) (G.lateQ = G.lateQ || []).push({ day: G.day + 7 + Math.floor(gr() * 170), dev: t.dev, cust: t.cust, svc: t.svc, cat: t.cat, sub: t.sub, jobs: t.jobs, price: t.price, wEnd: t.wEnd, mins: t.mins, fake: t.fake });
-    if (t.fake && !t.redo && gr() < 0.45) t.redo = 1;
+    if (t.fake && !t.redo && gr() < 0.45) { t.redo = 1; t.rc = 'fake'; }
   }
   return r;
 };

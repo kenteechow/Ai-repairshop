@@ -167,7 +167,7 @@ const finishTicket0p = finishTicket;
 finishTicket = function (t) {
   const who = t && t.who, r = finishTicket0p.apply(this, arguments), p = who ? pplOf(who) : null;
   if (p && t.price > 0 && !t.back && !t.biz) {
-    if (!t.redo && gr() < (hasTr(p, 'sloppy') ? 0.05 : 0) + (p.role !== 'admin' && p.mood < 45 ? 0.03 : 0)) t.redo = 1;
+    if (!t.redo && gr() < (hasTr(p, 'sloppy') ? 0.05 : 0) + (p.role !== 'admin' && p.mood < 45 ? 0.03 : 0)) { t.redo = 1; t.rc = hasTr(p, 'sloppy') ? 'sloppy' : 'mood'; }
     if (t.redo && hasTr(p, 'careful') && gr() < 0.4) t.redo = 0;
   }
   return r;

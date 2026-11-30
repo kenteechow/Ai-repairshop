@@ -173,3 +173,4 @@
 170. v1.9.19 `ACT.settings` 有三個版本：主選單（`MODE !== 'game'`，淨係語言同聲音）、落手做（繼續／放棄）、遊戲（繼續、存檔等）。加新設定項目，用包 `ACT.settings` 再 append 入 `#modal .mbox` 嘅做法，三個版本都會有。
 171. v1.9.20 設定入面嘅拉條（`input[type=range]`）唔好用 `data-act` 掣嗰套：撳掣會叫 `ACT.settings()` 重砌成個彈窗，拉緊條棒會斷。用 `document` 嘅 `input`／`change` 事件，只改旁邊嘅數字。
 172. v1.9.21 由倉拎走零件（捨棄、退貨）一律經 `dropDo`／`dropTake`，要同時處理 `s.bad`（唔可以多過 `s.q`）；退款用 `oneOff(G.s, +金額, '入貨退款…')`（字眼有「入貨」先入 stock 類）。入貨成本已經喺落單時扣咗，捨棄唔使再扣。取消單只可以郁冇 `tid`、冇 `pre` 嘅單。
+173. v1.9.22 新加一個會令 `t.redo = 1` 嘅地方，要同時設 `t.rc`（原因代號，見 `p_quality.js` `RCN`），唔係返修頁會當「其他」。加 AI 崗位要記得：測試 `DEPTS.length`、`CUTN`／`EARNN` 帳單名、引擎 `adm`／`adm0`（如果有行政工時）。

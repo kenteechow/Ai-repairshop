@@ -2,7 +2,7 @@
 
 畀下一個接手嘅人或者 AI。讀完呢份就知做咗咩、點運作、邊度改咩。細節再睇 `docs/`。
 
-最後更新：2026-11-30，v1.9.21。
+最後更新：2026-12-01，v1.9.22。
 
 ## 0. 接手嘅 AI 一定要做（用戶要求）
 
@@ -122,6 +122,7 @@
 | 11-28 | 「應該在首頁就可以調設定」 | v1.9.19：主選單右上角「設定」（語言、聲音），Esc 都開到 |
 | 11-28 | 「把聲音那2個選項改成slider」 | v1.9.20：設定「聲音」嘅細／中／大改做音量拉條（0 至 100%），開關掣保留 |
 | 11-30 | 「再在零件倉那裏，設置一個捨棄的按鈕，防止不小心入太多貨」 | v1.9.21：新檔 `p_discard.js`：零件表每行「捨棄」掣，取消未到嘅貨（退九成）、退返供應商（7 日內退八成）、平賣（一半）、直接棄置 |
+| 12-01 | 「客人回來返修是什麽原因，有什麽ai/店鋪策略可以改善嗎」→「加吧」 | v1.9.22：新檔 `p_quality.js`：生意 →「返修」頁（返修原因、引擎估計、邊個做、建議）；新 AI 崗位「品質檢查同返修分析」（慳成本組，第 17 個）；交機前測試標準、到貨抽驗、返修單優先三個策略 |
 
 ### 2.1 用戶對項目嘅固定要求（總表）
 
@@ -173,7 +174,7 @@
 - 遊戲要好玩：有目標同結局、有隨機事件要揀、有熟客、有挑戰，舖頭會跟住變。
 - 遊戲主題係「AI 重構」：落手做同經營都要見到 AI 幫到乜、做唔到乜、會點樣錯。AI 功能要同「AI」面板嘅部署等級掛鈎。
 - 價錢要盡量跟香港行情；用戶畀過參考（換電池約 $680 起、換鍵盤約 $800 起、換屏約 $950 起、主機板維修 $1,100 至 $3,000＋、資料救援 $1,500 起、檢查費 $100 至 $300）。
-- 主選單都要開到設定（語言、聲音）（11-28）。音量用拉條，唔用細中大掣（11-28）。零件倉要可以捨棄入多咗嘅貨：取消未到、退貨、平賣、棄置（11-30）。落手做期間都要撳 Esc 開到設定；做完要有獎勵，熟練度要減相關項目耗時（11-28）。要有粵語、繁體中文、English 三種語言（11-28；英文暫時只有介面）。
+- 主選單都要開到設定（語言、聲音）（11-28）。音量用拉條，唔用細中大掣（11-28）。零件倉要可以捨棄入多咗嘅貨：取消未到、退貨、平賣、棄置（11-30）。返修要睇到原因（零件、誤診、漏試、手工、師傅、次貨），有 AI 同店舖策略改善（12-01）。落手做期間都要撳 Esc 開到設定；做完要有獎勵，熟練度要減相關項目耗時（11-28）。要有粵語、繁體中文、English 三種語言（11-28；英文暫時只有介面）。
 - 對照店（唔用 AI）要同你一樣嘅經營策略、營業時間、事件同設備，只係冇 AI；報告要講清楚每個數點計（11-28）。盈虧唔計老闆注資同分紅（11-28）。
 - 目標完成或者未完成之後唔好再顯示目標提示（11-28）。營業日要可以逐日揀，老闆同員工要可以揀星期幾返工；農曆新年要可以揀休幾日（11-28）。
 - 老闆預設先做散客單，商單（企業批量、砌機、回收等）喺做完手上嗰張之後先讓散客；趕交貨時玩家可以改次序（11-28）。
@@ -256,6 +257,7 @@
 - 每類舖要有對應嘅基本外觀（11-18）；維修店裝修要似真實香港手機電腦維修舖（燈箱招牌、玻璃櫃、配件牆、價目牌）。
 
 ## 3. 每個版本做咗咩
+- **v1.9.22**：返修原因分析、品質檢查 AI、測試標準、到貨抽驗、返修單優先。
 - **v1.9.21**：零件倉「捨棄」掣（取消未到、退貨、平賣、棄置）。
 - **v1.9.20**：音量改拉條。
 - **v1.9.19**：主選單開到設定。
@@ -372,6 +374,7 @@ src/*.js  ──build.py（按次序合併，全部全域變數）──▶  dis
 | 10.12 | `p_prof.js` | 熟練度等級同獎勵 | `profLv` `profGain` `profMul`（包 `speedMul`） |
 | 10.13 | `p_lang.js` | 語言（粵語原文、繁體中文規則轉換、英文字典） | `LANG` `toZh` `toEn` `langApply` `ACT.lang` |
 | 10.14 | `p_discard.js` | 零件捨棄（取消未到、退貨、平賣、棄置）（`p_prof.js` 之後） | `dropDo` `dropHTML` `ACT.dropSku` `G.recv`（包 `orderStock` `stockTick` `skuRow` `invHTML`） |
+| 10.15 | `p_quality.js` | 返修原因、品質檢查、測試標準、抽驗、返修優先（`p_discard.js` 之後） | `RCN` `qcStats` `qcTips` `qcHTML` `qcCatchP` `G.retLog` `G.qcLog` `G.inspLog` `G.inspect` `G.redoFirst`（包 `finishTicket` `redoTicket` `rlBack` `tkPrio` `stockTick` `startWeek` `PDEF.biz.subs` `PBODY.biz` `stratHTML`） |
 | 11 | `p_tail.js` | 啟動 | — |
 
 樣式：`base.css`（token 同沙盒）＋`p_new.css`（遊戲同落手做；新樣式一律加喺尾）。外殼：`shell.html`。
@@ -520,6 +523,7 @@ src/*.js  ──build.py（按次序合併，全部全域變數）──▶  dis
 | 熟練度（加幾多、幾級、快幾多） | `p_prof.js` `PROF_T` `profGain` `profCut` `profMul`；結果畫面喺 `p_bench.js` `benchFinish` |
 | 語言、翻譯字典 | `p_lang.js` `YUE2ZH`（粵語→書面語，長詞先、保護詞放前面）`EN`（英文介面字典）`EN_RE`（帶數字格式） |
 | 零件捨棄（退款比例、退貨日數、邊啲單可以取消） | `p_discard.js` `DROP_CANCEL` `DROP_RETURN` `DROP_SELL` `DROP_DAYS` `dropOrders`（唔包 `tid`、`pre`）`dropRecent`（`G.recv` 到貨記錄）`dropTake`（次貨先走） |
+| 返修原因、品質檢查 AI、測試標準、到貨抽驗、返修單優先 | 原因標記 `t.rc`（`p_bench.js` benchFinish、`p_people.js`、`p_real.js`、`p_bench_ai.js`）；分析頁 `p_quality.js` `qcHTML` `qcTips`；返修率 `p_engine.js` `QCSTD` 同第 10 段（`retPart` `retDiag` `qcAvoid`、`cut.qc`）；崗位 `p_depts.js` `qc`（`ret` `catch` `min`） |
 | 車款同外形 | `p_3d.js` `makeCar`（`taxi` `car` `mini`）、`carLights`；車隊喺 `buildStreet`「車」嗰段（`KIND`） |
 | 迷你倉攞貨工時、派畀邊個 | `p_space.js` `miniPlan` `miniWho` `miniHTML` `MINI_TRIP`（`G.miniWho`、`G.lastNeed`）；引擎 `shopStep` `adm.mini`、`ownerMini`、`techMini`；左下角 `p_ui.js` `hudHours` 第三段 |
 | 招牌同右牆收起 | `p_3d.js` `buildShop`（`W3.cutObjs`、`W3.cutLow`）、`bldFade` 開頭；掣 `ACT.showFront`（`G.showFront`） |

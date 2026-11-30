@@ -1,5 +1,5 @@
 /* p_consts: 常數、服務表、開局。標「估」嘅數字係示範估算，見 docs/GAME_DATA.md */
-const VERSION = '1.9.21';
+const VERSION = '1.9.22';
 /* v1.9.5 翻新每部要幾耐（分鐘，估算）：手機檢查清數據換貼清潔；平板；手提清灰換膏重灌試電池；桌面機清灰測碟重灌 */
 const RCMIN = { phone: 40, tablet: 50, laptop: 90, pc: 75 };
 const RC_H = (0.55 * RCMIN.phone + 0.25 * RCMIN.laptop + 0.15 * RCMIN.tablet + 0.05 * RCMIN.pc) / 60;   /* 回收機按比例平均約 0.93 個鐘 */

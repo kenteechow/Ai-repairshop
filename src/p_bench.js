@@ -63,7 +63,7 @@ function benchFinish() {
   let fx = '';
   if (t) {
     if (fatal) { const comp = Math.round(B.P.value * 0.6 / 100) * 100; oneOff(G.s, -comp, '整壞客機賠償：' + t.dev); G.s.rep = clamp(G.s.rep - 1.5, 5, 98); t.price = 0; fx = '賠償 ' + fmt$(comp) + '，口碑 -1.5。呢單唔收錢。'; glog('維修', '落手做 ' + t.dev + ' ' + t.svc + '：' + fatal + '。賠償 ' + fmt$(comp) + '。', 1); }
-    else { if (B.redo || (sc < 60 && Math.random() < 0.5)) t.redo = 1; const dr = clamp((sc - 70) / 60, -0.6, 0.5); G.s.rep = clamp(G.s.rep + dr, 5, 98); fx = '口碑 ' + (dr >= 0 ? '+' : '') + dr.toFixed(1) + '。'; glog('維修', '落手做 ' + t.dev + ' ' + t.svc + '：' + sc + ' 分，' + stars + ' 星。'); }
+    else { if (B.redo || (sc < 60 && Math.random() < 0.5)) { t.redo = 1; t.rc = B.redo ? 'test' : 'hand'; } const dr = clamp((sc - 70) / 60, -0.6, 0.5); G.s.rep = clamp(G.s.rep + dr, 5, 98); fx = '口碑 ' + (dr >= 0 ? '+' : '') + dr.toFixed(1) + '。'; glog('維修', '落手做 ' + t.dev + ' ' + t.svc + '：' + sc + ' 分，' + stars + ' 星。'); }
     /* 多項維修：一段做完，仲有下一段就唔交機 */
     if (t.x2 && t.x2.st === 'yes' && B.P.pid === t.x2.job) t.x2.done = 1;
     t.hdone = (t.hdone || 0) + 1; const nx = fatal ? null : handNext(t), rest = t.fault ? [] : (t.jobs || []).filter(j => !PROCS[j] || !modelFor(j, t.dev)).map(j => JOBN[j] || j);
